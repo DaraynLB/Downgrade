@@ -275,7 +275,8 @@ V.O.I.D., Isekai, Elite Raid Plus and IO Jewelry are installed.
 **Purpose**: the release documentation phase the constitution requires, plus the 1.6 smoke test.
 Docs are written from the test records in this file and claim nothing untested.
 
-- [ ] T071 Load the mod on RimWorld 1.6 with only Harmony + Downgrade and confirm zero red errors (Principle VI load smoke test), and load a Session A save without CE/IO (B6). Record results in `specs/001-pawn-gear-reroll/tasks.md`
+- [X] T071 Load the mod on RimWorld 1.6 with only Harmony + Downgrade and confirm zero red errors (Principle VI load smoke test), and load a Session A save without CE/IO (B6). Record results in `specs/001-pawn-gear-reroll/tasks.md`
+  - 2026-11-27, 1.6.4871: PASS. Harmony + Core + Downgrade only: zero red errors through startup, a Medieval reroll and the settings window. B6: a save made with CE + IO + IO Jewelry loaded without them; Downgrade raised no errors and the recorded budget (W=435, A=804) survived two more saves (dry run). Note: removing CE leaves RimWorld's Learning helper throwing every frame until it's turned off (vanilla, CE's ConceptDefs gone); worth a line in the release notes
 - [ ] T072 [P] Write `docs/settings-guide.md`: every setting in section order of [contracts/ui-contract.md](contracts/ui-contract.md), its default (matching PRD §4.6 exactly) and what it changes, plus how the budget, quality and traits are spent
 - [ ] T073 [P] Write `docs/steam-workshop-description.txt` in Steam BBCode: what the mod does, how to use the Reroll button, requirements (Harmony; RimWorld 1.6 and 1.7), and a compatibility list split into "tested" and "untested" from T070's records
 - [ ] T074 [P] Write `docs/updates/YYYY-MM-DD-pawn-gear-reroll.md` (today's date at release time): first release notes, tested game versions and mods, known limits (CE and IO verified on 1.6 only, open check C2 deferred)
