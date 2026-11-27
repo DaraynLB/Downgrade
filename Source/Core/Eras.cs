@@ -60,6 +60,18 @@ namespace Downgrade
             return unlabeledItems;
         }
 
+        private static List<ThingDef> allGearItems;
+
+        /// <summary>Every weapon and apparel a pawn can keep, for the settings window's search (PRD decision 18).</summary>
+        public static List<ThingDef> AllGearItems()
+        {
+            allGearItems ??= DefDatabase<ThingDef>.AllDefsListForReading
+                .Where(d => IsGearCandidateDef(d) && !d.destroyOnDrop)
+                .OrderBy(d => d.label ?? d.defName)
+                .ToList();
+            return allGearItems;
+        }
+
         // ---------- Implants (research R3, R8) ----------
 
         private static readonly Dictionary<HediffDef, ThingDef> implantSources = new Dictionary<HediffDef, ThingDef>();

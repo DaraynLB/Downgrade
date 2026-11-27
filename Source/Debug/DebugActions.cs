@@ -45,6 +45,14 @@ namespace Downgrade
                 .Count(c => c.stuff != null && leathers.Contains(c.stuff));
             DLog.HumanLeather(leathers.Select(l => l.defName).OrderBy(n => n), usingThem);
 
+            // T056a: the whitelist exactly as the planner sees it (key, label, cost, on/off).
+            DLog.TraitWhitelist(DowngradeMod.Settings.traitCosts.Select(kv =>
+            {
+                string label = DowngradeSettings.TryParseTraitKey(kv.Key, out var td, out int deg)
+                    ? td.degreeDatas.First(d => d.degree == deg).label : "?";
+                return $"{kv.Key}={label} {kv.Value?.cost}{(kv.Value != null && kv.Value.enabled ? "" : " off")}";
+            }));
+
             // T063a: shows that an unknown material's era setting changes which eras' pools use it.
             foreach (var stuff in Eras.UnknownStuffs())
             {

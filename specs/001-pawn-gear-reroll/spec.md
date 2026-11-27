@@ -34,6 +34,7 @@
 ### Session 2026-11-27 (found in testing)
 
 - Q: A Neolithic reroll gave a raider tribal wear made of human leather. Is that allowed? → A: No. Replacement gear is never made from human leather, nor from the leather of any other humanlike race (modded races included). A leather an animal also gives, such as lizardskin, stays allowed. Gear the pawn already wears is unaffected unless it is above the era for another reason (PRD decision 17).
+- Q: A mod labels some of its own sci-fi gear as low-tech (V.O.I.D.'s Voidtech skin), so a Medieval reroll hands it out. Can the player correct that? → A: Yes. The era list in settings can search any weapon or apparel and override its era; unlabeled items are still listed by default (PRD decision 18).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -163,7 +164,7 @@ only. The window also controls:
 - whether Elite Raid Plus's bionics are rerolled
 - whether jewelry and charms are era-checked
 - whether named bosses can be rerolled
-- the era of unlabeled items and unknown materials
+- the era of any weapon or apparel (unlabeled items listed by default) and of unknown materials
 - which drugs count as combat drugs
 
 **Why this priority**: every default is already chosen (PRD §4.6), so the mod works without this
@@ -350,7 +351,8 @@ rule for that mod.
   - trait limit (default 2)
   - reroll Elite Raid Plus bionics (default on)
   - era-check jewelry and charms (default off)
-  - eras for unlabeled items (default Spacer)
+  - eras for weapons and apparel: unlabeled items listed by default as Spacer, and any other item
+    found by search, defaulting to its own era (Clarifications 2026-11-27)
   - eras for unknown materials (default: guessed from market value)
   - which drugs count as combat drugs (default: detected from each drug's effects)
 - **FR-021**: The trait whitelist MUST list every trait in the game, including modded traits, and

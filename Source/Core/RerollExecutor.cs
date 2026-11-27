@@ -91,16 +91,28 @@ namespace Downgrade
                 foreach (var t in plan.addTraits)
                     tx.GainTrait(new Trait(t.def, t.degree));
                 // Hediffs last (data-model "Atomic"): above-era implants and drug effects out, era parts in.
+                // A replaced body part is never taken off on its own: the swap below removes it in the same
+                // step, so the pawn never has a missing limb in between (T053c, research R8).
+                var swapParts = plan.addHediffs.Select(h => h.part).Concat(plan.restoreParts).Where(p => p != null).ToList();
                 foreach (var h in plan.removeHediffs)
+                {
+                    if (h.Part != null && swapParts.Any(p => RerollTransaction.IsAtOrBelow(h.Part, p)))
+                        continue;
                     tx.RemoveHediff(h);
+                }
                 foreach (var h in plan.addHediffs)
-                    tx.AddHediff(h.def, h.part);
-                // Lossy, so after every reversible step (research R8).
+                    tx.SwapPart(h.def, h.part);
+                // Lossy, so after every reversible step (research R8). RestorePart takes the old part off and
+                // gives back the natural one in one step.
                 foreach (var part in plan.restoreParts)
                 {
-                    if (AnyMissing(pawn.health.hediffSet, part))
+                    bool oldStillThere = plan.removeHediffs.Any(h => h.Part != null
+                        && RerollTransaction.IsAtOrBelow(h.Part, part) && pawn.health.hediffSet.hediffs.Contains(h));
+                    if (oldStillThere || AnyMissing(pawn.health.hediffSet, part))
                         pawn.health.RestorePart(part);
                 }
+                // Safety net: if anything above briefly downed the pawn, stand it back up when it's fine now.
+                pawn.health.CheckForStateChange(null, null);
             }
             catch (Exception e)
             {

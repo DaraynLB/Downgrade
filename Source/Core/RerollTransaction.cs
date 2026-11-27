@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -21,6 +22,7 @@ namespace Downgrade
             GainTrait,
             RemoveHediff,
             AddHediff,
+            SwapPart,
         }
 
         private class Step
@@ -31,6 +33,8 @@ namespace Downgrade
             public bool wasLocked;
             public Trait trait;
             public Hediff hediff;
+            public BodyPartRecord part;
+            public List<Hediff> replaced;
         }
 
         private readonly Pawn pawn;
@@ -142,6 +146,38 @@ namespace Downgrade
             return h;
         }
 
+        /// <summary>
+        /// Puts an era part on <paramref name="part"/> in one step. The game's added parts restore their
+        /// body part when added (Hediff_AddedPart.PostAdd), which removes the old part and anything below
+        /// it at the same moment, so the pawn is never left without the limb (T053c). Removing the old
+        /// part first briefly left a missing leg, and the game downed the pawn (dropping its gear) or
+        /// rolled death-on-downed.
+        /// </summary>
+        public Hediff SwapPart(HediffDef def, BodyPartRecord part)
+        {
+            var replaced = pawn.health.hediffSet.hediffs.Where(x => x.Part != null && IsAtOrBelow(x.Part, part)).ToList();
+            var h = pawn.health.AddHediff(def, part);
+            // A modded part whose class doesn't restore the body part leaves the old one on: take it off now
+            // that the new one is in place.
+            foreach (var old in replaced)
+            {
+                if (pawn.health.hediffSet.hediffs.Contains(old) && old.Part == part)
+                    pawn.health.RemoveHediff(old);
+            }
+            done.Add(new Step { kind = Kind.SwapPart, hediff = h, part = part, replaced = replaced });
+            return h;
+        }
+
+        public static bool IsAtOrBelow(BodyPartRecord p, BodyPartRecord ancestor)
+        {
+            for (var cur = p; cur != null; cur = cur.parent)
+            {
+                if (cur == ancestor)
+                    return true;
+            }
+            return false;
+        }
+
         // ---------- Finish ----------
 
         /// <summary>Every step succeeded: destroy the originals (FR-012).</summary>
@@ -200,6 +236,13 @@ namespace Downgrade
                     break;
                 case Kind.AddHediff:
                     pawn.health.RemoveHediff(s.hediff);
+                    break;
+                case Kind.SwapPart:
+                    pawn.health.RemoveHediff(s.hediff);
+                    pawn.health.RestorePart(s.part, checkStateChange: false);
+                    foreach (var old in s.replaced)
+                        pawn.health.hediffSet.AddDirect(old);
+                    pawn.health.CheckForStateChange(null, null);
                     break;
             }
         }

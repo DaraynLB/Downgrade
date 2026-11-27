@@ -449,7 +449,8 @@ namespace Downgrade
             var candidates = new List<PlannedTrait>();
             foreach (var kv in Settings.traitCosts)
             {
-                if (kv.Value == null || !kv.Value.enabled)
+                // PRD decision 19: a cost of 0 means "not priced yet", never "free".
+                if (kv.Value == null || !kv.Value.enabled || kv.Value.cost <= 0)
                     continue;
                 if (!DowngradeSettings.TryParseTraitKey(kv.Key, out var def, out int degree))
                     continue;

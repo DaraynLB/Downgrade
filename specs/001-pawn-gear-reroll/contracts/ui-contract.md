@@ -57,8 +57,9 @@ Sections in this order, scrollable:
 4. **Compatibility**:
    - "Reroll bionics added by Elite Raid Plus" (shown only when Elite Raid Plus is loaded)
    - "Era-check jewelry and charms" (shown only when Itemization Overhaul is loaded)
-5. **Unlabeled items**: a searchable list of weapons and apparel with no tech level, each with an
-   era dropdown (default Spacer).
+5. **Item eras**: with the search box empty, the weapons and apparel with no tech level (default
+   Spacer) plus every item the player has already changed; typing searches every weapon and
+   apparel item (default: its own era). Each row has an era dropdown (PRD decision 18).
 6. **Unknown materials**: a searchable list of stuff not in the material table, each with an era
    dropdown (default from the price guess).
 7. **Combat drugs**: a searchable list of every drug, each with a "Combat drug" checkbox

@@ -160,6 +160,15 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
 - **Not counted as implants**: Elite Raid Plus buffs, Isekai rank effects, drug highs and any
   hediff without a spawnable item. So they are never touched (FR-024, FR-025).
 
+- **No gap when swapping a part** (added 2026-11-27, found in testing): never remove an old added
+  part and then add the new one. Each `RemoveHediff` makes the game run `CheckForStateChange`, and a
+  missing leg in between downs the pawn (`MakeDowned` drops and forbids its weapon and inventory)
+  or rolls death-on-downed for non-player pawns. Instead add the era part straight onto the body
+  part (`Hediff_AddedPart.PostAdd` calls `RestorePart(part, this)`, which removes the old part and
+  everything below it in the same step), or `RestorePart(part)` for a natural part. Non-part removals
+  (brain implants, drug effects) run first; a final `CheckForStateChange` stands the pawn back up if
+  anything still downed it.
+
 ## R9. What is saved per pawn (FR-015, Principle III)
 
 - **Decision**: `CompDowngrade.PostExposeData` scribes a `RerollRecord`:
@@ -285,11 +294,11 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
 - **Harmony patches**: R1 and R2 need none. Harmony stays a declared dependency per the
   constitution, and `PatchAll()` runs so any compatibility patch added later works.
 
-## Open checks (need mod files not on the dev machine)
+## Open checks (checked 2026-11-27 on RimWorld 1.6)
 
-| # | Check | Needs | Fallback until checked |
-|---|---|---|---|
-| C1 | Whether V.O.I.D. items declare `techLevel` | V.O.I.D. subscribed | `Undefined` → Spacer rule covers it (FR-006) |
-| C2 | Isekai Guild hero pawn kind or marker; whether rank traits are real `TraitDef`s | Isekai RPG Leveling + Guild add-on | Hero not exempt until a marker patch exists; trait conflict check (R13) protects rank traits |
-| C3 | How Elite Raid Plus records the bionics it adds | Elite Raid Plus | Setting "reroll Elite Raid Plus bionics" = off leaves *all* implants alone on pawns carrying an Elite Raid Plus elite hediff |
-| C4 | How Itemization Overhaul Jewelry & Charms marks its items | that module | Apparel in a ThingCategory whose defName contains "Jewelry" or "Charm" counts as jewelry |
+| # | Check | Needs | Fallback until checked | Result |
+|---|---|---|---|---|
+| C1 | Whether V.O.I.D. items declare `techLevel` | V.O.I.D. subscribed | `Undefined` → Spacer rule covers it (FR-006) | **Found 2026-11-27 (1.6, workshop 2883208829):** every V.O.I.D. weapon/apparel has a tech level (`Unlabeled items: 0`), but some sci-fi items are labeled low-tech (Voidtech skin/suit/undersuit), so they could be handed out in Medieval rerolls. Players can now override any item's era (PRD decision 18). A V.O.I.D. elite rerolled to Medieval keeps none of its V.O.I.D. weapons, armor or 50+ implants |
+| C2 | Isekai Guild hero pawn kind or marker; whether rank traits are real `TraitDef`s | Isekai RPG Leveling + Guild add-on | Hero not exempt until a marker patch exists; trait conflict check (R13) protects rank traits | **Found 2026-11-27 (1.6, workshops 3657580708, 3718568958, 3757560461):** rank and talent traits are real `TraitDef`s (54, e.g. `Isekai_Protagonist`); Downgrade only removes traits it added. The Guild hero has no PawnKindDef or marker hediff: `GuildHeroVisitGameComponent` tracks it in code and it only arrives on a friendly "hero's visit" quest (goodwill ≥ 75, day 30+), so no XML patch can mark it; as a visitor it has no button by default. Rank/level and RPG hediffs ("Ranger's instinct") survived rerolls; Isekai Creatures monsters get no button (R3). Hero exemption stays deferred (TODO(C2) patch) |
+| C3 | How Elite Raid Plus records the bionics it adds | Elite Raid Plus | Setting "reroll Elite Raid Plus bionics" = off leaves *all* implants alone on pawns carrying an Elite Raid Plus elite hediff | **Found 2026-11-27 (1.6, workshop 3598139446, packageId `trigger.eliteraidplus`):** elites carry ERP's own hediffs (`ElitePowerup_L1…L10_*`, `EliteRaidPlus_HitShield`), so `CompatERP.IsElite` (any hediff from the ERP mod) works. Buffs survived every reroll; with the setting on an elite's bionics were replaced, with it off all its implants were kept |
+| C4 | How Itemization Overhaul Jewelry & Charms marks its items | that module | Apparel in a ThingCategory whose defName contains "Jewelry" or "Charm" counts as jewelry | **Found 2026-11-27 (1.6, workshop 3743049600, packageId `astryl.ItemizationOverhaulJewelry`):** items use `IOJ_Jewelry` / `IOJ_Charms` categories (fallback works); charms are carried in inventory, which rerolls never touch. Jewelry is left alone by default and era-checked with the setting on; a Relic ring stays either way (after fix T066a, which reads IO's `IsApex` flag) |

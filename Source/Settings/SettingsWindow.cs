@@ -182,8 +182,7 @@ namespace Downgrade
                 Text.Anchor = TextAnchor.MiddleLeft;
                 Widgets.Label(labelRect, r.label);
                 Text.Anchor = TextAnchor.UpperLeft;
-                if (Widgets.ButtonInvisible(labelRect))
-                    enabled = !enabled;
+                // Only the checkbox toggles: a click on a name while scrolling a long list mustn't tick it.
                 if (enabled != was)
                 {
                     entry ??= NewTraitEntry(r.key);
@@ -237,7 +236,12 @@ namespace Downgrade
             Note("Downgrade.Settings.Unlabeled.Note".Translate(), w, ref y);
             var row = NextRow(w, ref y);
             itemSearch = Search(row, itemSearch);
-            EraList(Eras.UnlabeledItems(), itemSearch, Settings.itemEraOverrides, Eras.DefaultEra,
+            // PRD decision 18: empty search = unlabeled items plus anything already changed; a search
+            // looks through every weapon and apparel item.
+            var items = itemSearch.NullOrEmpty()
+                ? Eras.AllGearItems().Where(d => d.techLevel == TechLevel.Undefined || Settings.itemEraOverrides.ContainsKey(d.defName)).ToList()
+                : Eras.AllGearItems();
+            EraList(items, itemSearch, Settings.itemEraOverrides, Eras.DefaultEra,
                 "Downgrade.Settings.Unlabeled.Column".Translate(), w, ref y);
         }
 
@@ -353,8 +357,6 @@ namespace Downgrade
                 }
                 Text.Anchor = TextAnchor.UpperLeft;
                 TooltipHandler.TipRegion(labelRect, drug.defName);
-                if (Widgets.ButtonInvisible(labelRect))
-                    now = !now;
 
                 Text.Anchor = TextAnchor.MiddleRight;
                 Widgets.Label(new Rect(row.xMax - EraButtonW - 8f, row.y, EraButtonW, row.height), Eras.Label(Eras.EffectiveEra(drug)));

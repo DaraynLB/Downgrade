@@ -49,7 +49,7 @@
   <!-- Section 3: Trait whitelist -->
   <Downgrade.Settings.Traits>Trait whitelist</Downgrade.Settings.Traits>
   <Downgrade.Settings.Traits.Info>Traits a reroll can buy with leftover budget. Each one is picked at random from the ticked traits the pawn can afford and that don't clash with traits it already has.\n\nTraits a reroll added are taken away again on the pawn's next reroll, so rerolling the same pawn doesn't pile them up.</Downgrade.Settings.Traits.Info>
-  <Downgrade.Settings.Traits.Note>Leftover budget can buy the ticked traits at the cost shown, in silver. Traits from other mods are listed too.</Downgrade.Settings.Traits.Note>
+  <Downgrade.Settings.Traits.Note>Leftover budget can buy the ticked traits at the cost shown, in silver. A trait costing 0 is never bought, so give it a price. Traits from other mods are listed too.</Downgrade.Settings.Traits.Note>
   <Downgrade.Settings.Traits.Column>Trait</Downgrade.Settings.Traits.Column>
   <Downgrade.Settings.Traits.Cost>Cost (silver)</Downgrade.Settings.Traits.Cost>
   <Downgrade.Settings.Traits.OnlyTicked>Show only ticked</Downgrade.Settings.Traits.OnlyTicked>
@@ -64,9 +64,9 @@
   <Downgrade.Settings.Compat.Jewelry.Tip>When on, Itemization Overhaul jewelry and charms above the era are replaced like other apparel. Relics are always left alone.</Downgrade.Settings.Compat.Jewelry.Tip>
 
   <!-- Sections 5 and 6: era assignments -->
-  <Downgrade.Settings.Unlabeled>Unlabeled items</Downgrade.Settings.Unlabeled>
-  <Downgrade.Settings.Unlabeled.Info>Some mods don't give their weapons or apparel an era, so Downgrade can't tell whether they fit. It treats them as Spacer.\n\nPick the right era here. That decides whether a pawn keeps the item in a reroll and which rerolls can hand it out.</Downgrade.Settings.Unlabeled.Info>
-  <Downgrade.Settings.Unlabeled.Note>Weapons and apparel whose mod gives them no era. They count as Spacer unless you pick another era.</Downgrade.Settings.Unlabeled.Note>
+  <Downgrade.Settings.Unlabeled>Item eras</Downgrade.Settings.Unlabeled>
+  <Downgrade.Settings.Unlabeled.Info>Some mods don't give their weapons or apparel an era, so Downgrade treats them as Spacer. Others label sci-fi gear as low-tech. Either way, pick the right era here.\n\nThe list starts with the unlabeled items and anything you've changed. Search to find any other weapon or apparel. An item's era decides whether a pawn keeps it in a reroll and which rerolls can hand it out.</Downgrade.Settings.Unlabeled.Info>
+  <Downgrade.Settings.Unlabeled.Note>Listed: weapons and apparel with no era (they count as Spacer) and items you've changed. Search to change any other item's era.</Downgrade.Settings.Unlabeled.Note>
   <Downgrade.Settings.Unlabeled.Column>Item</Downgrade.Settings.Unlabeled.Column>
   <Downgrade.Settings.Unknown>Unknown materials</Downgrade.Settings.Unknown>
   <Downgrade.Settings.Unknown.Info>Materials Downgrade doesn't know, usually from mods. A material's era decides which rerolls can make gear from it, and gear made of an above-era material is replaced.\n\nThe starting era is a guess from the material's market value.</Downgrade.Settings.Unknown.Info>

@@ -45,6 +45,9 @@ namespace Downgrade
             Log.Message($"{Prefix}Material {stuff.defName}: {Eras.Label(era)} ({(overridden ? "override" : "guess")}), " +
                         $"pool candidates {string.Join(" ", usePerEra)}.");
 
+        public static void TraitWhitelist(IEnumerable<string> entries) =>
+            Log.Message($"{Prefix}Trait whitelist in memory: {string.Join(", ", entries)}.");
+
         public static void Skip(Pawn p, TechLevel era) =>
             Log.Message($"{Prefix}Skip {p.LabelShort}: nothing above {Eras.Label(era)}.");
 
