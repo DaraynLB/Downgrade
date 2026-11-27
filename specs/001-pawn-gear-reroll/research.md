@@ -131,10 +131,13 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
   - So "Downgrade sets the tier and Itemization Overhaul rolls the bonuses" (FR-023) needs no
     code that touches Itemization Overhaul.
   - Mapping: Normal = White, Good = Magic, Excellent = Rare, Masterwork = Legendary.
-- **Relic detection**: Itemization Overhaul reports Relic or Apex items as `Legendary`
-  (`AffixQualityMap.QualityForComp` returns `(QualityCategory)6` for `IsApex`). So with it loaded,
-  "skip Relic items" means skip any item whose `TryGetQuality` is Legendary. That uses only the
-  vanilla API.
+- **Relic detection** (revised 2026-11-27, found in testing): Itemization Overhaul reports Relic or
+  Apex items as `Legendary` (`AffixQualityMap.QualityForComp` returns `(QualityCategory)6` for
+  `IsApex`), but only for items that have a `CompQuality`. Jewelry has none, so a Relic ring never
+  reports Legendary. Downgrade therefore reads `LootAffixes.CompAffixes.IsApex` by reflection
+  (`IsApex` = `IsRelicTier || HasUniqueIdentity`; `MakeFactionRelic` always sets the relic tier, so
+  faction relics are covered), and falls back to the Legendary-quality check if the member is
+  missing. IO's *Legendary* tier (orange) maps to Masterwork quality and is not a Relic.
 - **Default cap**: `ModsConfig.IsActive("astryl.ItemizationOverhaulCore")` selects Excellent as the
   default instead of Masterwork.
 

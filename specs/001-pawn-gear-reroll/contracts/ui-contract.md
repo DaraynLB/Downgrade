@@ -22,7 +22,8 @@ What the player sees and does. Text in quotes is the English default; all string
    - Colonist (`IsColonist`)
    - Prisoner (`IsPrisonerOfColony`)
    - Hostile (`HostileTo(Faction.OfPlayer)`)
-   - Trader (`pawn.GetTraderCaravanRole() != TraderCaravanRole.None`)
+   - Trader (`pawn.kindDef.trader`, or the pawn's lord job is `LordJob_TradeWithColony`; not
+     `GetTraderCaravanRole()`, which returns Guard for every non-trader humanlike)
    - Visitor (anyone else)
 4. Not exempt (no `RerollExemptExtension`), or `allowNamedBosses` is on.
 

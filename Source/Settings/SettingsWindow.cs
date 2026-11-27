@@ -12,6 +12,7 @@ namespace Downgrade
     /// eight sections in contract order. Long lists draw only the rows in view. Every change applies at
     /// once; the game saves the settings when the window closes.
     /// </summary>
+    [StaticConstructorOnStartup] // holds a Texture2D field; the icon itself is loaded on first draw
     public static class SettingsWindow
     {
         private const float RowH = 26f;

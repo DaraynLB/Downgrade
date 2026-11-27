@@ -1,5 +1,6 @@
 using RimWorld;
 using Verse;
+using Verse.AI.Group;
 
 namespace Downgrade
 {
@@ -23,10 +24,18 @@ namespace Downgrade
                 return PawnCategory.Prisoner;
             if (p.HostileTo(Faction.OfPlayer))
                 return PawnCategory.Hostile;
-            if (p.GetTraderCaravanRole() != TraderCaravanRole.None)
+            if (IsTrader(p))
                 return PawnCategory.Trader;
             return PawnCategory.Visitor;
         }
+
+        /// <summary>
+        /// A trader kind, or any member of a trade caravan's group. Not GetTraderCaravanRole: it returns
+        /// Guard for every humanlike that isn't a trader, so every visitor would count as a trader
+        /// (found in T070 testing, 2026-11-27).
+        /// </summary>
+        private static bool IsTrader(Pawn p) =>
+            (p.kindDef != null && p.kindDef.trader) || p.GetLord()?.LordJob is LordJob_TradeWithColony;
 
         /// <summary>Named boss or hero: the pawn's kind or any of its hediffs carries the marker (FR-026).</summary>
         public static bool IsExempt(Pawn p)
