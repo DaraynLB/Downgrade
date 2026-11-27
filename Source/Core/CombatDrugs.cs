@@ -55,21 +55,36 @@ namespace Downgrade
 
         /// <summary>
         /// Hediffs a drug gives when taken, minus its chemical's addiction and tolerance hediffs, which
-        /// are never removed (FR-010).
+        /// are never removed (FR-010). Ingested drugs give them through outcome doers; Anomaly serums
+        /// are used, not ingested, and give them through a use effect (research R12).
         /// </summary>
         public static IEnumerable<HediffDef> EffectHediffs(ThingDef def)
         {
-            var doers = def?.ingestible?.outcomeDoers;
-            if (doers == null)
+            if (def == null)
                 yield break;
             var chemical = def.GetCompProperties<CompProperties_Drug>()?.chemical;
-            foreach (var doer in doers)
+
+            var doers = def.ingestible?.outcomeDoers;
+            if (doers != null)
             {
-                if (doer is IngestionOutcomeDoer_GiveHediff give && give.hediffDef != null
-                    && give.hediffDef != chemical?.addictionHediff && give.hediffDef != chemical?.toleranceHediff)
-                    yield return give.hediffDef;
+                foreach (var doer in doers)
+                {
+                    if (doer is IngestionOutcomeDoer_GiveHediff give && IsEffect(give.hediffDef, chemical))
+                        yield return give.hediffDef;
+                }
+            }
+            if (def.comps != null)
+            {
+                foreach (var comp in def.comps)
+                {
+                    if (comp is CompProperties_UseEffectAddHediff use && IsEffect(use.hediffDef, chemical))
+                        yield return use.hediffDef;
+                }
             }
         }
+
+        private static bool IsEffect(HediffDef h, ChemicalDef chemical) =>
+            h != null && h != chemical?.addictionHediff && h != chemical?.toleranceHediff;
 
         private static bool StageImproves(HediffStage stage, CombatEffectsDef e)
         {

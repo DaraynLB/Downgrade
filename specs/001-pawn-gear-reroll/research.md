@@ -215,15 +215,18 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
 - **Which drugs count**: only **combat drugs** (clarified 2026-11-10). `CombatDrugs.IsCombatDrug(def)`
   is the player's override in settings if there is one, otherwise this automatic rule:
   - Look at every `IngestionOutcomeDoer_GiveHediff.hediffDef` in `def.ingestible.outcomeDoers`,
-    skipping the chemical's addiction and tolerance hediffs.
+    and every `CompProperties_UseEffectAddHediff.hediffDef` in `def.comps` (Anomaly serums are
+    used, not ingested; found in testing 2026-11-27), skipping the chemical's addiction and
+    tolerance hediffs.
   - The drug is a combat drug if any stage of any of those hediffs **improves** something listed
     in the `Downgrade_CombatEffects` def:
     - a `capMods` entry for a listed capacity with `offset > 0` or `postFactor > 1`
     - a `statOffsets` or `statFactors` entry for a listed stat that moves it in its better
       direction (higher, or lower for stats marked `lowerIsBetter`)
     - pain reduction (`painFactor < 1` or `painOffset < 0`), while `painReductionCounts` is true
-  - Effects that make a pawn worse never count. Beer lowers consciousness and moving, so beer
-    alone is not a combat drug.
+  - Effects that make a pawn worse never count. Beer lowers consciousness and moving, but its
+    pain reduction still makes it a combat drug under this rule, like smokeleaf and psychite tea.
+    All three are Neolithic, so they are never above an offered era and nothing changes in play.
 - **Combat effects list** (`Downgrade_CombatEffects`, all defNames confirmed in Core):
   - capacities: `Consciousness`, `Moving`, `Manipulation`, `Sight`, `BloodPumping`, `Breathing`
   - stats, higher is better: `ShootingAccuracyPawn`, `MeleeHitChance`, `MeleeDodgeChance`,
@@ -243,7 +246,11 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
   | Flake | Industrial | pain ↓ (`painFactor 0.5`) | Yes |
   | Luciferium | Ultra | Consciousness, Moving, Sight, BloodPumping, Breathing ↑, pain ↓ | Yes |
   | Penoxycyline | Industrial | none (plague immunity only) | No, kept |
-  | Beer, smokeleaf, psychite tea, ambrosia | Neolithic | n/a | Never above an offered era |
+  | Beer, smokeleaf, psychite tea | Neolithic | pain ↓ | Yes, but never above an offered era |
+  | Ambrosia | Neolithic | none | No |
+  | Metalblood serum (Anomaly) | Spacer | incoming damage ×0.5 (use effect) | Yes |
+  | Juggernaut serum (Anomaly) | Spacer | melee damage ×1.5 (use effect) | Yes |
+  | Mind-numb, voidsight serums (Anomaly) | Spacer | mood, study, psychic sensitivity only | No, kept |
 
 - **Removal**: inventory things where `IsCombatDrug(def)` and the drug is above the era. Then the
   active hediffs listed in the outcome doers of *every* above-era combat drug def, since the pawn

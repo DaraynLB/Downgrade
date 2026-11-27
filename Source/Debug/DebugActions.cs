@@ -37,6 +37,13 @@ namespace Downgrade
                     .Select(x => $"{x.bp.defName}=[{string.Join(", ", x.list.Select(c => $"{c.hediff.defName} {c.price:0}"))}]");
                 DLog.EraParts(era, parts);
             }
+
+            // T036d: proves PRD decision 17 from the log (expect 0).
+            var leathers = Eras.HumanlikeLeathers();
+            int usingThem = Eras.OfferedEras
+                .SelectMany(era => GearPools.Ranged(era).Concat(GearPools.Melee(era)).Concat(GearPools.Apparel(era)))
+                .Count(c => c.stuff != null && leathers.Contains(c.stuff));
+            DLog.HumanLeather(leathers.Select(l => l.defName).OrderBy(n => n), usingThem);
         }
 
         [DebugAction("Downgrade", "Toggle forced reroll failure", allowedGameStates = AllowedGameStates.Playing)]

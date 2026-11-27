@@ -178,17 +178,24 @@ namespace Downgrade
         private static HashSet<ThingDef> humanlikeLeathers;
 
         /// <summary>
-        /// Leather of any humanlike race, modded races included. Never used for replacement gear,
+        /// Leather of a humanlike race, modded races included. Never used for replacement gear,
         /// in any era (PRD decision 17, FR-011). Races don't change after load, so built once.
         /// </summary>
-        public static bool IsHumanlikeLeather(ThingDef stuff)
+        public static bool IsHumanlikeLeather(ThingDef stuff) => stuff != null && HumanlikeLeathers().Contains(stuff);
+
+        /// <summary>
+        /// Leathers only humanlike races give. A leather an animal also gives (lizardskin, which a
+        /// Big and Small race shares with lizards) is ordinary leather and stays allowed.
+        /// </summary>
+        public static HashSet<ThingDef> HumanlikeLeathers()
         {
-            if (stuff == null)
-                return false;
-            humanlikeLeathers ??= new HashSet<ThingDef>(DefDatabase<ThingDef>.AllDefsListForReading
-                .Where(d => d.race != null && d.race.Humanlike && d.race.leatherDef != null)
-                .Select(d => d.race.leatherDef));
-            return humanlikeLeathers.Contains(stuff);
+            if (humanlikeLeathers != null)
+                return humanlikeLeathers;
+            var races = DefDatabase<ThingDef>.AllDefsListForReading.Where(d => d.race?.leatherDef != null).ToList();
+            humanlikeLeathers = new HashSet<ThingDef>(races.Where(d => d.race.Humanlike).Select(d => d.race.leatherDef));
+            // Animals only: Anomaly's gorehulk isn't humanlike but gives human leather.
+            humanlikeLeathers.ExceptWith(races.Where(d => d.race.Animal).Select(d => d.race.leatherDef));
+            return humanlikeLeathers;
         }
 
         /// <summary>Stuff in no material-table list, for the settings window.</summary>

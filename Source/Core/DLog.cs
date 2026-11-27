@@ -37,6 +37,10 @@ namespace Downgrade
         public static void EraParts(TechLevel era, IEnumerable<string> parts) =>
             Log.Message($"{Prefix}Era parts for {Eras.Label(era)}: {string.Join("; ", parts)}.");
 
+        public static void HumanLeather(IEnumerable<string> leathers, int candidatesUsingThem) =>
+            Log.Message($"{Prefix}Humanlike leathers excluded: {string.Join(", ", leathers)}. " +
+                        $"Pool candidates using them: {candidatesUsingThem}.");
+
         public static void Skip(Pawn p, TechLevel era) =>
             Log.Message($"{Prefix}Skip {p.LabelShort}: nothing above {Eras.Label(era)}.");
 
