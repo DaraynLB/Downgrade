@@ -30,6 +30,13 @@ namespace Downgrade
             Log.Message($"{Prefix}Dry run {PawnId(plan.pawn)} to {Eras.Label(plan.era)}: " +
                         (plan.NothingToDo ? $"nothing above {Eras.Label(plan.era)}." : plan.Describe() + "."));
 
+        public static void DrugClass(ThingDef drug, TechLevel era, bool combat, bool overridden) =>
+            Log.Message($"{Prefix}Drug {drug.defName}: {Eras.Label(era)}, combat={(combat ? "yes" : "no")} " +
+                        $"({(overridden ? "override" : "auto")}).");
+
+        public static void EraParts(TechLevel era, IEnumerable<string> parts) =>
+            Log.Message($"{Prefix}Era parts for {Eras.Label(era)}: {string.Join("; ", parts)}.");
+
         public static void Skip(Pawn p, TechLevel era) =>
             Log.Message($"{Prefix}Skip {p.LabelShort}: nothing above {Eras.Label(era)}.");
 

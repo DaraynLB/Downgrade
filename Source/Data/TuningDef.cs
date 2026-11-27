@@ -23,6 +23,7 @@ namespace Downgrade
         public static TuningDef Downgrade_Tuning;
         public static MaterialEraDef Downgrade_MaterialEras;
         public static TraitWhitelistDef Downgrade_StarterTraits;
+        public static CombatEffectsDef Downgrade_CombatEffects;
 
         static DowngradeDefOf()
         {

@@ -20,6 +20,25 @@ namespace Downgrade
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
+        /// <summary>T054: shows the combat-drug classification and the era body parts without a reroll.</summary>
+        [DebugAction("Downgrade", "Log drugs and era parts", allowedGameStates = AllowedGameStates.Playing)]
+        private static void LogDrugsAndParts()
+        {
+            foreach (var d in CombatDrugs.AllDrugs())
+            {
+                bool overridden = DowngradeMod.Settings.combatDrugOverrides.ContainsKey(d.defName);
+                DLog.DrugClass(d, Eras.EffectiveEra(d), CombatDrugs.IsCombatDrug(d), overridden);
+            }
+            foreach (var era in Eras.OfferedEras)
+            {
+                var parts = DefDatabase<BodyPartDef>.AllDefsListForReading
+                    .Select(bp => (bp, list: GearPools.BodyParts(bp, era)))
+                    .Where(x => x.list.Count > 0)
+                    .Select(x => $"{x.bp.defName}=[{string.Join(", ", x.list.Select(c => $"{c.hediff.defName} {c.price:0}"))}]");
+                DLog.EraParts(era, parts);
+            }
+        }
+
         [DebugAction("Downgrade", "Toggle forced reroll failure", allowedGameStates = AllowedGameStates.Playing)]
         private static void ToggleForcedFailure()
         {

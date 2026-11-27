@@ -27,6 +27,14 @@
 
 - Q: A worn or held item whose own era is at or below the chosen era but whose material is above it (e.g. a hyperweave jacket in a Medieval reroll): is it replaced? → A: Yes. It counts as gear of its material's era (Spacer for hyperweave) and is replaced like any other above-era item (PRD decision 15).
 
+### Session 2026-11-14 (implementing US4)
+
+- Q: Does a hostile mechanitor lose its mechlink in a reroll below its era? → A: No, the mechlink stays. It has no removal item or install recipe, so it isn't a rerollable implant (FR-009 applies only to implants that come from an item) (PRD decision 16).
+
+### Session 2026-11-27 (found in testing)
+
+- Q: A Neolithic reroll gave a raider tribal wear made of human leather. Is that allowed? → A: No. Replacement gear is never made from human leather, nor from the leather of any other humanlike race (modded races included). Gear the pawn already wears is unaffected unless it is above the era for another reason (PRD decision 17).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Downgrade one raider's weapon and apparel to an era (Priority: P1)
@@ -302,7 +310,9 @@ rule for that mod.
   - Detection MUST work from each drug's own effects, so modded drugs are covered, and the player
     MUST be able to override it per drug in settings.
 - **FR-011**: Replacement items MUST only be made from materials allowed in the chosen era: the
-  table in PRD §4.4, plus the player's settings for unknown materials.
+  table in PRD §4.4, plus the player's settings for unknown materials. Leather from a humanlike
+  race (human leather and modded races' leathers) MUST never be used, in any era
+  (Clarifications 2026-11-27).
 - **FR-012**: Original items MUST be destroyed. They MUST NOT be dropped, stored in inventory, or
   otherwise recoverable.
 - **FR-013**: Removing items MUST also remove any effects those items gave their wearer, including

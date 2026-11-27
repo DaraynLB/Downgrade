@@ -13,6 +13,12 @@ namespace Downgrade
         {
             Mod = ModDetect.FindByName("Elite Raid");
         }
+
+        /// <summary>
+        /// FR-024: true when an elite's implants must be left alone ("Reroll bionics added by Elite Raid
+        /// Plus" off). Always false until T068 adds elite detection.
+        /// </summary>
+        public static bool KeepImplants(Pawn p) => false;
     }
 
     /// <summary>Finds a running mod by a fragment of its name, for mods whose packageId isn't confirmed.</summary>

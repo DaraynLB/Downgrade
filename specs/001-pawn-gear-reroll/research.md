@@ -52,6 +52,9 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
   bionics are `techLevel Spacer` through `BodyPartBionicBase`. An implant hediff with no
   spawn-on-removal ThingDef falls back to that hediff's install recipe's ingredient or product.
   Failing that it is treated as Undefined, which means Spacer.
+  - **Raw-material sources** (implementation, 2026-11-14): when that source is a raw material with no
+    tech level (the peg leg, wooden hand and wooden foot spawn a `WoodLog`), its era comes from the
+    material table instead, so wooden parts count as Neolithic rather than Spacer.
 - **Drugs**: era comes from the drug ThingDef (for example `GoJuice`: `techLevel Industrial`).
 
 ## R4. Candidate replacement gear
@@ -146,7 +149,9 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
     `_Prosthetic.xml` and `_Bionic.xml`.
 - **No equivalent**: remove only the implant hediff, which leaves a natural part, as clarified.
   `pawn.health.RestorePart(part)` is a fallback, used only if `hediffSet.PartIsMissing(part)` is
-  still true afterwards. It also wipes injuries on the part and the parts below it, so it can't be
+  still true afterwards. Installing an added part also marks the parts below it as missing (a
+  bionic arm on the shoulder covers the arm and hand), so the check covers the part **and every part
+  below it** (implementation, 2026-11-14). It also wipes injuries on the part and the parts below it, so it can't be
   undone exactly, and runs as the last step of a reroll (data-model "Atomic").
 - **Implants that don't replace a part** (brain implants and similar): remove the hediff.
 - **Not counted as implants**: Elite Raid Plus buffs, Isekai rank effects, drug highs and any

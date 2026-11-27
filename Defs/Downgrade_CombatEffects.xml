@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- What counts as a combat effect when Downgrade decides whether a drug is a combat drug
+       (research R12). A drug counts if any stage of a hediff it gives improves a listed capacity
+       or stat, or reduces pain while painReductionCounts is true. Other mods can patch in their
+       own entries (contracts/mod-extension-contract.md). -->
+  <Downgrade.CombatEffectsDef>
+    <defName>Downgrade_CombatEffects</defName>
+    <label>Downgrade combat effects</label>
+    <capacities>
+      <li>Consciousness</li>
+      <li>Moving</li>
+      <li>Manipulation</li>
+      <li>Sight</li>
+      <li>BloodPumping</li>
+      <li>Breathing</li>
+    </capacities>
+    <stats>
+      <!-- Higher is better -->
+      <li><stat>ShootingAccuracyPawn</stat></li>
+      <li><stat>MeleeHitChance</stat></li>
+      <li><stat>MeleeDodgeChance</stat></li>
+      <li><stat>MeleeDamageFactor</stat></li>
+      <li><stat>MoveSpeed</stat></li>
+      <li><stat>PainShockThreshold</stat></li>
+      <li><stat>ArmorRating_Sharp</stat></li>
+      <li><stat>ArmorRating_Blunt</stat></li>
+      <li><stat>ArmorRating_Heat</stat></li>
+      <!-- Lower is better -->
+      <li><stat>AimingDelayFactor</stat><lowerIsBetter>true</lowerIsBetter></li>
+      <li><stat>MeleeCooldownFactor</stat><lowerIsBetter>true</lowerIsBetter></li>
+      <li><stat>RangedCooldownFactor</stat><lowerIsBetter>true</lowerIsBetter></li>
+      <li><stat>IncomingDamageFactor</stat><lowerIsBetter>true</lowerIsBetter></li>
+      <li><stat>MentalBreakThreshold</stat><lowerIsBetter>true</lowerIsBetter></li>
+    </stats>
+    <painReductionCounts>true</painReductionCounts>
+  </Downgrade.CombatEffectsDef>
+</Defs>

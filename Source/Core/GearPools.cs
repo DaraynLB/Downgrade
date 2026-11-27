@@ -33,10 +33,94 @@ namespace Downgrade
         /// <summary>One unspawned instance per def, only for EquipmentUtility.CanEquip checks. Never given.</summary>
         private static readonly Dictionary<ThingDef, Thing> probes = new Dictionary<ThingDef, Thing>();
 
-        /// <summary>Clear cached pools. Called when the player changes an era override.</summary>
+        /// <summary>An era body part that can be installed on one kind of body part.</summary>
+        public class PartCandidate
+        {
+            public HediffDef hediff;
+            public float price;
+        }
+
+        /// <summary>Every installable added part, by the body part its recipe targets (any era).</summary>
+        private static Dictionary<BodyPartDef, List<HediffDef>> partsByBodyPart;
+
+        private static readonly Dictionary<TechLevel, Dictionary<BodyPartDef, List<PartCandidate>>> partPools =
+            new Dictionary<TechLevel, Dictionary<BodyPartDef, List<PartCandidate>>>();
+
+        private static readonly Dictionary<TechLevel, HashSet<HediffDef>> drugEffects =
+            new Dictionary<TechLevel, HashSet<HediffDef>>();
+
+        /// <summary>Clear cached pools. Called when the player changes an era or combat-drug override.</summary>
         public static void Invalidate()
         {
             pools.Clear();
+            partPools.Clear();
+            drugEffects.Clear();
+            CombatDrugs.Invalidate();
+        }
+
+        // ---------- Body parts (FR-009, research R8) ----------
+
+        private static Dictionary<BodyPartDef, List<HediffDef>> PartsByBodyPart
+        {
+            get
+            {
+                if (partsByBodyPart != null)
+                    return partsByBodyPart;
+                partsByBodyPart = new Dictionary<BodyPartDef, List<HediffDef>>();
+                foreach (var r in DefDatabase<RecipeDef>.AllDefsListForReading)
+                {
+                    var hd = r.addsHediff;
+                    if (hd?.addedPartProps == null || r.appliedOnFixedBodyParts.NullOrEmpty()
+                        || Eras.ImplantSourceDef(hd) == null)
+                        continue;
+                    foreach (var bp in r.appliedOnFixedBodyParts)
+                    {
+                        if (!partsByBodyPart.TryGetValue(bp, out var list))
+                            partsByBodyPart[bp] = list = new List<HediffDef>();
+                        if (!list.Contains(hd))
+                            list.Add(hd);
+                    }
+                }
+                return partsByBodyPart;
+            }
+        }
+
+        /// <summary>Added parts at or below the era that install on this kind of body part.</summary>
+        public static List<PartCandidate> BodyParts(BodyPartDef part, TechLevel era)
+        {
+            if (!partPools.TryGetValue(era, out var byPart))
+            {
+                byPart = new Dictionary<BodyPartDef, List<PartCandidate>>();
+                foreach (var kv in PartsByBodyPart)
+                {
+                    byPart[kv.Key] = kv.Value
+                        .Where(hd => !Eras.IsAbove(hd, era))
+                        .Select(hd => new PartCandidate { hediff = hd, price = Pricing.Price(Eras.ImplantSourceDef(hd), null) })
+                        .ToList();
+                }
+                partPools[era] = byPart;
+            }
+            return part != null && byPart.TryGetValue(part, out var list) ? list : new List<PartCandidate>();
+        }
+
+        // ---------- Drugs (FR-010, research R12) ----------
+
+        /// <summary>
+        /// Active-effect hediffs of every combat drug above the era (the pawn may have dosed before it
+        /// arrived). Never an addiction or tolerance hediff.
+        /// </summary>
+        public static HashSet<HediffDef> DrugEffects(TechLevel era)
+        {
+            if (drugEffects.TryGetValue(era, out var set))
+                return set;
+            set = new HashSet<HediffDef>();
+            foreach (var drug in CombatDrugs.AllDrugs())
+            {
+                if (Eras.IsAbove(drug, era) && CombatDrugs.IsCombatDrug(drug))
+                    set.UnionWith(CombatDrugs.EffectHediffs(drug));
+            }
+            drugEffects[era] = set;
+            return set;
         }
 
         public static List<GearCandidate> Ranged(TechLevel era) => Get(era).ranged;
@@ -101,7 +185,8 @@ namespace Downgrade
         }
 
         private static bool Allowed(ThingDef def, ThingDef stuff, TechLevel era) =>
-            !def.destroyOnDrop && !Eras.IsAbove(def, era) && Eras.StuffAllowed(stuff, era);
+            !def.destroyOnDrop && !Eras.IsAbove(def, era) && Eras.StuffAllowed(stuff, era)
+            && !Eras.IsHumanlikeLeather(stuff);
 
         private static GearCandidate Candidate(ThingStuffPair pair) => new GearCandidate
         {
@@ -129,7 +214,7 @@ namespace Downgrade
                 Eras.UnlabeledItems().Count, Eras.UnknownStuffs().Count);
         }
 
-        /// <summary>Era body parts available; filled in by US4.</summary>
-        private static int ImplantCount() => 0;
+        /// <summary>Distinct installable added parts across all eras.</summary>
+        private static int ImplantCount() => PartsByBodyPart.Values.SelectMany(l => l).Distinct().Count();
     }
 }

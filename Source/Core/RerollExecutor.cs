@@ -90,6 +90,17 @@ namespace Downgrade
                     tx.RemoveTrait(t);
                 foreach (var t in plan.addTraits)
                     tx.GainTrait(new Trait(t.def, t.degree));
+                // Hediffs last (data-model "Atomic"): above-era implants and drug effects out, era parts in.
+                foreach (var h in plan.removeHediffs)
+                    tx.RemoveHediff(h);
+                foreach (var h in plan.addHediffs)
+                    tx.AddHediff(h.def, h.part);
+                // Lossy, so after every reversible step (research R8).
+                foreach (var part in plan.restoreParts)
+                {
+                    if (AnyMissing(pawn.health.hediffSet, part))
+                        pawn.health.RestorePart(part);
+                }
             }
             catch (Exception e)
             {
@@ -147,6 +158,22 @@ namespace Downgrade
             return a;
         }
 
+        /// <summary>
+        /// An added part marks the parts below it as missing (a bionic arm on the shoulder covers the arm
+        /// and hand), so removing only its hediff can leave them missing. Check the whole subtree.
+        /// </summary>
+        private static bool AnyMissing(HediffSet set, BodyPartRecord part)
+        {
+            if (set.PartIsMissing(part))
+                return true;
+            foreach (var child in part.parts)
+            {
+                if (AnyMissing(set, child))
+                    return true;
+            }
+            return false;
+        }
+
         private static void DestroyAll(IEnumerable<Thing> things)
         {
             foreach (var t in things)
@@ -171,6 +198,7 @@ namespace Downgrade
                 .Concat(ammo.SelectMany(a => a.stacks))
                 .ToList();
             r.addedTraits = plan.addTraits.Select(t => new AddedTrait { def = t.def, degree = t.degree }).ToList();
+            r.givenHediffs = plan.addHediffs.Select(h => GivenHediff.From(pawn, h.def, h.part)).ToList();
             r.lastEra = plan.era;
         }
     }
