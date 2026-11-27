@@ -72,7 +72,7 @@ Only items **above** the chosen era are replaced. Items at or below the era are 
 |---|---|
 | Neolithic | Wood, stone, leathers, plant cloth |
 | Medieval | Adds steel, silver, gold, jade, wool |
-| Industrial | Adds synthread, devilstrand |
+| Industrial | Adds synthread, devilstrand, bioferrite (Anomaly) |
 | Spacer and above | Adds plasteel, hyperweave, uranium |
 
 **Human leather:** never used for replacement gear in any era, nor leather from any other humanlike race (modded races included). A leather an animal also gives, such as lizardskin, is ordinary leather and stays allowed. Gear a pawn already wears in it is only replaced if it is above the era for another reason (decision 17).
@@ -162,3 +162,5 @@ All decided by the customer on 2026-11-05. The explainer doc is [Downgrade — Q
 | 17 | Human leather in replacement gear (2026-11-27) | Never used, in any era. Covers leather from every humanlike race, modded races included, but not a leather an animal also gives (lizardskin). Found in testing (quickstart A6) |
 | 18 | Mod items labeled below their look (2026-11-27) | The era list in settings can find any weapon or apparel, not only unlabeled items, so she can raise an item's era (e.g. V.O.I.D.'s Voidtech skin, which V.O.I.D. labels low-tech). Found in testing (Session C1) |
 | 19 | New whitelist traits with no price (2026-11-27) | A ticked trait whose cost is 0 is never bought: 0 means "not priced yet", not "free". In the settings list only the checkbox ticks a trait, so a stray click on a name doesn't. Found in testing (Session C3) |
+| 20 | Bioferrite's era (2026-11-27) | Industrial, in the material table. The price guess made it Neolithic, so tribal rerolls could hand out bioferrite gear. Found in testing (T063) |
+| 21 | RimWorld logo in the Workshop art (2026-11-27) | Kept |
