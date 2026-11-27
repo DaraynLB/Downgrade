@@ -56,9 +56,32 @@ namespace Downgrade
                 if (era == Settings.lastPickedEra)
                     label += " " + "Downgrade.LastUsed".Translate();
                 var chosen = era;
-                options.Add(new FloatMenuOption(label, () => Run(pawns, chosen)));
+                options.Add(new FloatMenuOption(label, () => ConfirmThenRun(pawns, chosen)));
             }
             Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        /// <summary>FR-004: ask once when the group holds any of the player's own colonists or prisoners.</summary>
+        private static void ConfirmThenRun(List<Pawn> pawns, TechLevel era)
+        {
+            bool own = pawns.Any(p =>
+            {
+                var c = Eligibility.CategoryOf(p);
+                return c == PawnCategory.Colonist || c == PawnCategory.Prisoner;
+            });
+            if (!own)
+            {
+                Run(pawns, era);
+                return;
+            }
+            Find.WindowStack.Add(new Dialog_MessageBox(
+                "Downgrade.Confirm".Translate(pawns.Count, Eras.Label(era)),
+                "Downgrade.Confirm.Accept".Translate(),
+                () => Run(pawns, era),
+                "CancelButton".Translate(),
+                null,
+                null,
+                buttonADestructive: true));
         }
 
         public static void Run(List<Pawn> pawns, TechLevel era)

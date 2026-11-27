@@ -1,4 +1,4 @@
-"""Generates placeholder art: About/Preview.png and the Reroll command icon.
+"""Generates About/Preview.png from Art/workshop-preview.png, and the placeholder Reroll command icon.
 
 Run from the repo root: python -I Art/make_images.py
 Kept in Art/ (never published) so the images can be regenerated or replaced.
@@ -18,18 +18,21 @@ def font(size):
     return ImageFont.load_default()
 
 
+# Steam rejects Workshop previews over 1 MB. 800 px wide keeps full colour at about 0.9 MB.
+PREVIEW_WIDTH = 800
+PREVIEW_LIMIT = 1_000_000
+
+
 def preview():
-    img = Image.new("RGB", (640, 360), (28, 30, 34))
-    d = ImageDraw.Draw(img)
-    f = font(72)
-    text = "Downgrade"
-    w = d.textlength(text, font=f)
-    d.text(((640 - w) / 2, 120), text, font=f, fill=(225, 225, 225))
-    f2 = font(24)
-    sub = "Era-appropriate gear for every raid"
-    w2 = d.textlength(sub, font=f2)
-    d.text(((640 - w2) / 2, 220), sub, font=f2, fill=(160, 160, 160))
-    img.save(os.path.join(ROOT, "About", "Preview.png"))
+    """About/Preview.png from the Workshop artwork, kept at its own 3:2 shape (a 16:9 crop cuts the
+    title or the signs)."""
+    src = Image.open(os.path.join(ROOT, "Art", "workshop-preview.png")).convert("RGB")
+    h = round(PREVIEW_WIDTH * src.height / src.width)
+    out = os.path.join(ROOT, "About", "Preview.png")
+    src.resize((PREVIEW_WIDTH, h), Image.LANCZOS).save(out, optimize=True)
+    size = os.path.getsize(out)
+    if size > PREVIEW_LIMIT:
+        raise SystemExit(f"Preview.png is {size} bytes, over Steam's 1 MB limit: lower PREVIEW_WIDTH")
 
 
 def icon():

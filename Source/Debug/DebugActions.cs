@@ -44,6 +44,15 @@ namespace Downgrade
                 .SelectMany(era => GearPools.Ranged(era).Concat(GearPools.Melee(era)).Concat(GearPools.Apparel(era)))
                 .Count(c => c.stuff != null && leathers.Contains(c.stuff));
             DLog.HumanLeather(leathers.Select(l => l.defName).OrderBy(n => n), usingThem);
+
+            // T063a: shows that an unknown material's era setting changes which eras' pools use it.
+            foreach (var stuff in Eras.UnknownStuffs())
+            {
+                var perEra = Eras.OfferedEras.Select(era =>
+                    $"{Eras.Label(era)}={GearPools.Ranged(era).Concat(GearPools.Melee(era)).Concat(GearPools.Apparel(era)).Count(c => c.stuff == stuff)}");
+                bool overridden = DowngradeMod.Settings.stuffEraOverrides.ContainsKey(stuff.defName);
+                DLog.UnknownMaterial(stuff, Eras.StuffEra(stuff), overridden, perEra);
+            }
         }
 
         [DebugAction("Downgrade", "Toggle forced reroll failure", allowedGameStates = AllowedGameStates.Playing)]

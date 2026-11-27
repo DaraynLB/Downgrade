@@ -53,7 +53,8 @@ namespace Downgrade
         public static List<ThingDef> UnlabeledItems()
         {
             unlabeledItems ??= DefDatabase<ThingDef>.AllDefsListForReading
-                .Where(d => d.techLevel == TechLevel.Undefined && IsGearCandidateDef(d))
+                // destroyOnDrop: turret guns and the like, which no pawn can keep or be given.
+                .Where(d => d.techLevel == TechLevel.Undefined && IsGearCandidateDef(d) && !d.destroyOnDrop)
                 .OrderBy(d => d.label ?? d.defName)
                 .ToList();
             return unlabeledItems;

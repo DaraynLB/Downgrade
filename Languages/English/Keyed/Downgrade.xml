@@ -6,9 +6,84 @@
   <Downgrade.Command.Desc>Replace this pawn's gear above the chosen era with era gear of the same value. Last era: {0}.</Downgrade.Command.Desc>
   <Downgrade.LastUsed>(last used)</Downgrade.LastUsed>
 
+  <!-- Confirmation for colonists and prisoners (FR-004) -->
+  <Downgrade.Confirm>Reroll {0} pawn(s) to {1}? Their above-era gear will be destroyed. This can't be undone.</Downgrade.Confirm>
+  <Downgrade.Confirm.Accept>Reroll</Downgrade.Confirm.Accept>
+
   <!-- Result messages -->
   <Downgrade.Result.Rerolled>Rerolled {0} pawn(s) to {1}.</Downgrade.Result.Rerolled>
   <Downgrade.Result.NothingAbove>{0} has no gear above {1}.</Downgrade.Result.NothingAbove>
   <Downgrade.Result.Skipped>{0} skipped.</Downgrade.Result.Skipped>
+
+  <!-- Settings window: shared -->
+  <Downgrade.Settings.Search>Search:</Downgrade.Settings.Search>
+  <Downgrade.Settings.Default>(default)</Downgrade.Settings.Default>
+  <Downgrade.Settings.None>None found.</Downgrade.Settings.None>
+  <Downgrade.Settings.EraColumn>Era</Downgrade.Settings.EraColumn>
+
+  <!-- Section 1: Who can be rerolled -->
+  <Downgrade.Settings.Who>Who can be rerolled</Downgrade.Settings.Who>
+  <Downgrade.Settings.Who.Info>Choose which pawns get the Reroll gear button. Each pawn belongs to the first group that fits: your colonists, your prisoners, anyone hostile to you, trade caravan members, then everyone else (visitors).\n\nHover an option for details. Rerolling your own colonists or prisoners always asks first.</Downgrade.Settings.Who.Info>
+  <Downgrade.Settings.Who.Hostile>Hostile pawns</Downgrade.Settings.Who.Hostile>
+  <Downgrade.Settings.Who.Hostile.Tip>Raiders and anyone else hostile to your colony get the Reroll gear button.</Downgrade.Settings.Who.Hostile.Tip>
+  <Downgrade.Settings.Who.Visitors>Visitors</Downgrade.Settings.Who.Visitors>
+  <Downgrade.Settings.Who.Visitors.Tip>Friendly or neutral visitors who aren't traders get the button.</Downgrade.Settings.Who.Visitors.Tip>
+  <Downgrade.Settings.Who.Traders>Traders</Downgrade.Settings.Who.Traders>
+  <Downgrade.Settings.Who.Traders.Tip>Members of a trade caravan get the button. Their trade stock is never changed.</Downgrade.Settings.Who.Traders.Tip>
+  <Downgrade.Settings.Who.Prisoners>Prisoners</Downgrade.Settings.Who.Prisoners>
+  <Downgrade.Settings.Who.Prisoners.Tip>Your prisoners get the button. Rerolling them asks for confirmation first.</Downgrade.Settings.Who.Prisoners.Tip>
+  <Downgrade.Settings.Who.Colonists>Colonists</Downgrade.Settings.Who.Colonists>
+  <Downgrade.Settings.Who.Colonists.Tip>Your own colonists get the button. Rerolling them asks for confirmation first.</Downgrade.Settings.Who.Colonists.Tip>
+  <Downgrade.Settings.Who.Bosses>Allow named bosses and heroes</Downgrade.Settings.Who.Bosses>
+  <Downgrade.Settings.Who.Bosses.Tip>Bosses and heroes from other mods (for example Itemization Overhaul's Apex champions) are left alone unless this is on.</Downgrade.Settings.Who.Bosses.Tip>
+
+  <!-- Section 2: Leftover budget -->
+  <Downgrade.Settings.Budget>Leftover budget</Downgrade.Settings.Budget>
+  <Downgrade.Settings.Budget.Info>When a pawn is rerolled, the value of its above-era gear becomes its budget. Weapons, apparel and implants each have their own.\n\nThe budget first buys the best era gear it can afford. What is left raises that gear's quality, up to the cap set here, then buys traits from the whitelist below. Anything still left is discarded.</Downgrade.Settings.Budget.Info>
+  <Downgrade.Settings.QualityCap>Highest quality bought</Downgrade.Settings.QualityCap>
+  <Downgrade.Settings.QualityCap.Tip>Budget left after picking gear raises the gear's quality, up to this level. What is still left buys traits.</Downgrade.Settings.QualityCap.Tip>
+  <Downgrade.Settings.QualityCap.Auto>Automatic (Masterwork, or Excellent with Itemization Overhaul)</Downgrade.Settings.QualityCap.Auto>
+  <Downgrade.Settings.MaxTraits>Max traits added: {0}</Downgrade.Settings.MaxTraits>
+  <Downgrade.Settings.MaxTraits.Tip>The most whitelisted traits one reroll can add to a pawn. 0 turns trait buying off.</Downgrade.Settings.MaxTraits.Tip>
+
+  <!-- Section 3: Trait whitelist -->
+  <Downgrade.Settings.Traits>Trait whitelist</Downgrade.Settings.Traits>
+  <Downgrade.Settings.Traits.Info>Traits a reroll can buy with leftover budget. Each one is picked at random from the ticked traits the pawn can afford and that don't clash with traits it already has.\n\nTraits a reroll added are taken away again on the pawn's next reroll, so rerolling the same pawn doesn't pile them up.</Downgrade.Settings.Traits.Info>
+  <Downgrade.Settings.Traits.Note>Leftover budget can buy the ticked traits at the cost shown, in silver. Traits from other mods are listed too.</Downgrade.Settings.Traits.Note>
+  <Downgrade.Settings.Traits.Column>Trait</Downgrade.Settings.Traits.Column>
+  <Downgrade.Settings.Traits.Cost>Cost (silver)</Downgrade.Settings.Traits.Cost>
+  <Downgrade.Settings.Traits.OnlyTicked>Show only ticked</Downgrade.Settings.Traits.OnlyTicked>
+  <Downgrade.Settings.Traits.Reset>Reset to starter list</Downgrade.Settings.Traits.Reset>
+
+  <!-- Section 4: Compatibility -->
+  <Downgrade.Settings.Compat>Compatibility</Downgrade.Settings.Compat>
+  <Downgrade.Settings.Compat.Info>Options for other mods in your mod list. Only options for mods that are loaded are shown.</Downgrade.Settings.Compat.Info>
+  <Downgrade.Settings.Compat.EliteRaid>Reroll bionics added by Elite Raid Plus</Downgrade.Settings.Compat.EliteRaid>
+  <Downgrade.Settings.Compat.EliteRaid.Tip>When off, elite raiders keep the bionics Elite Raid Plus gave them. Their elite buffs are never touched either way.</Downgrade.Settings.Compat.EliteRaid.Tip>
+  <Downgrade.Settings.Compat.Jewelry>Era-check jewelry and charms</Downgrade.Settings.Compat.Jewelry>
+  <Downgrade.Settings.Compat.Jewelry.Tip>When on, Itemization Overhaul jewelry and charms above the era are replaced like other apparel. Relics are always left alone.</Downgrade.Settings.Compat.Jewelry.Tip>
+
+  <!-- Sections 5 and 6: era assignments -->
+  <Downgrade.Settings.Unlabeled>Unlabeled items</Downgrade.Settings.Unlabeled>
+  <Downgrade.Settings.Unlabeled.Info>Some mods don't give their weapons or apparel an era, so Downgrade can't tell whether they fit. It treats them as Spacer.\n\nPick the right era here. That decides whether a pawn keeps the item in a reroll and which rerolls can hand it out.</Downgrade.Settings.Unlabeled.Info>
+  <Downgrade.Settings.Unlabeled.Note>Weapons and apparel whose mod gives them no era. They count as Spacer unless you pick another era.</Downgrade.Settings.Unlabeled.Note>
+  <Downgrade.Settings.Unlabeled.Column>Item</Downgrade.Settings.Unlabeled.Column>
+  <Downgrade.Settings.Unknown>Unknown materials</Downgrade.Settings.Unknown>
+  <Downgrade.Settings.Unknown.Info>Materials Downgrade doesn't know, usually from mods. A material's era decides which rerolls can make gear from it, and gear made of an above-era material is replaced.\n\nThe starting era is a guess from the material's market value.</Downgrade.Settings.Unknown.Info>
+  <Downgrade.Settings.Unknown.Column>Material</Downgrade.Settings.Unknown.Column>
+  <Downgrade.Settings.Unknown.Note>Materials that aren't in Downgrade's material table. Their starting era is a guess from market value.</Downgrade.Settings.Unknown.Note>
+
+  <!-- Section 7: Combat drugs -->
+  <Downgrade.Settings.Drugs>Combat drugs</Downgrade.Settings.Drugs>
+  <Downgrade.Settings.Drugs.Info>A reroll takes combat drugs above the era out of the pawn's inventory and removes their active effects, such as a go-juice high. Addictions stay.\n\nA drug counts as a combat drug when its effects help in a fight, pain reduction included. Tick or untick a drug to override that.</Downgrade.Settings.Drugs.Info>
+  <Downgrade.Settings.Drugs.Note>Combat drugs above the era are taken away in a reroll, along with their active effects. Addictions stay. The ticks start from each drug's own effects.</Downgrade.Settings.Drugs.Note>
+  <Downgrade.Settings.Drugs.Column>Combat drug</Downgrade.Settings.Drugs.Column>
+  <Downgrade.Settings.Drugs.Changed>(changed)</Downgrade.Settings.Drugs.Changed>
+
+  <!-- Section 8: Reset -->
+  <Downgrade.Settings.Reset>Reset</Downgrade.Settings.Reset>
+  <Downgrade.Settings.Reset.Info>Puts every setting on this page back to its default, including your trait list, era choices and combat-drug changes. The last era you picked for rerolls is kept.</Downgrade.Settings.Reset.Info>
+  <Downgrade.Settings.Reset.Button>Reset all to defaults</Downgrade.Settings.Reset.Button>
+  <Downgrade.Settings.Reset.Confirm>Reset every Downgrade setting to its default? Your trait list, era choices and combat-drug changes will be lost.</Downgrade.Settings.Reset.Confirm>
 
 </LanguageData>

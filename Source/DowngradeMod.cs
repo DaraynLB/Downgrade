@@ -22,5 +22,8 @@ namespace Downgrade
         }
 
         public override string SettingsCategory() => "Downgrade";
+
+        /// <summary>Changes apply as they're made; the game calls WriteSettings when the window closes (T055).</summary>
+        public override void DoSettingsWindowContents(Rect inRect) => SettingsWindow.Draw(inRect);
     }
 }
