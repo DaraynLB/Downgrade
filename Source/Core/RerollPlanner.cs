@@ -37,11 +37,14 @@ namespace Downgrade
             var weapons = GatherWeapons(pawn, era, given);
             var apparel = GatherApparel(pawn, era, given);
             var ammo = GatherAmmo(pawn, weapons, apparel, given);
-            // FR-024: with Elite Raid Plus and its setting off, an elite's implants are left alone.
-            var implants = CompatERP.KeepImplants(pawn) ? new List<ReplacedHediff>() : GatherImplants(pawn, era, record);
+            // FR-028: "Reroll implants and bionics" off leaves every pawn's implants alone; FR-024: so does an
+            // Elite Raid Plus elite with that mod's setting off.
+            plan.implantsKept = !Settings.rerollImplants || CompatERP.KeepImplants(pawn);
+            var implants = plan.implantsKept ? new List<ReplacedHediff>() : GatherImplants(pawn, era, record);
             var gearOut = new HashSet<Thing>(weapons.Concat(apparel).Select(r => r.thing).Concat(ammo));
-            var drugs = GatherDrugs(pawn, era, gearOut);
-            var drugEffects = GatherDrugEffects(pawn, era, implants);
+            // FR-028: "Remove combat drugs and their effects" off keeps every dose and every active effect.
+            var drugs = Settings.removeCombatDrugs ? GatherDrugs(pawn, era, gearOut) : new List<Thing>();
+            var drugEffects = Settings.removeCombatDrugs ? GatherDrugEffects(pawn, era, implants) : new List<Hediff>();
 
             plan.NothingToDo = weapons.Count == 0 && apparel.Count == 0 && ammo.Count == 0
                                && implants.Count == 0 && drugs.Count == 0 && drugEffects.Count == 0
@@ -51,7 +54,10 @@ namespace Downgrade
 
             SetBudget(plan, record, GearCategory.Weapon, weapons.Where(r => !given.Contains(r.thing)).Sum(r => r.weight));
             SetBudget(plan, record, GearCategory.Apparel, apparel.Where(r => !given.Contains(r.thing)).Sum(r => r.weight));
-            SetBudget(plan, record, GearCategory.Implant, implants.Where(r => !r.given).Sum(r => r.weight));
+            // Kept implants buy nothing (PRD decision 23): the budget is 0 here, and the recorded one is
+            // left untouched by RerollExecutor.WriteRecord.
+            if (!plan.implantsKept)
+                SetBudget(plan, record, GearCategory.Implant, implants.Where(r => !r.given).Sum(r => r.weight));
 
             foreach (var r in weapons.Concat(apparel))
                 plan.removeThings.Add(r.thing);

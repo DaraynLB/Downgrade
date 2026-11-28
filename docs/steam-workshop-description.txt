@@ -12,6 +12,8 @@ Downgrade adds a [b]Reroll gear[/b] button to those pawns. Pick an era, and ever
 [b]Found a bug, or have a request?[/b]
 Please log it on the [url=https://github.com/DaraynLB/Downgrade/issues]GitHub Issues page[/url] rather than the comments below. It's much easier for me to track and follow up on there.
 
+[url=https://steamcommunity.com/profiles/76561197962996856/myworkshopfiles/?appid=294100][img]https://i.imgur.com/Np3aNA3.jpg[/img][/url]
+
 [h2]Requirements[/h2]
 [list]
 [*] RimWorld 1.6 or 1.7. Both are supported, and the game loads the right version automatically.
@@ -39,16 +41,12 @@ An example from testing: a mercenary sniper rerolled to Medieval lost a sniper r
 [h2]Settings[/h2]
 Options > Mod Settings > Downgrade. Every change applies immediately.
 [list]
-[*] [b]Who can be rerolled:[/b] Hostile pawns (default on), Visitors, Traders, Prisoners, Colonists (default off), and Allow named bosses and heroes (default off).
-[*] [b]Highest quality bought[/b] (default Automatic: Masterwork, or Excellent with Itemization Overhaul).
-[*] [b]Max traits added[/b] (0-5, default 2).
-[*] [b]Trait whitelist:[/b] every trait in the game, modded ones included, each with a silver price. It starts with ten combat traits, from Tough (600) to Bloodlust (200).
-[*] [b]Reroll bionics added by Elite Raid Plus[/b] (default on, shown only with Elite Raid Plus).
-[*] [b]Era-check jewelry and charms[/b] (default off, shown only with Itemization Overhaul).
-[*] [b]Item eras:[/b] set the era of any weapon or apparel. Items with no era count as Spacer.
-[*] [b]Unknown materials:[/b] set the era of modded materials. The starting era is a guess from market value.
-[*] [b]Combat drugs:[/b] which drugs a reroll takes away. Worked out from each drug's effects by default.
-[*] Reset all to defaults.
+[*] [b]Who can be rerolled:[/b] Hostile pawns (default on), Visitors, Traders, Prisoners, Colonists, and named bosses (default off).
+[*] [b]What gets rerolled:[/b] Reroll implants and bionics, and Remove combat drugs and their effects (both default on). Turn either off to keep raiders as tough as they arrived: they keep their implants or drugs, while their weapons and armor still follow the era.
+[*] [b]Highest quality bought[/b] (default Masterwork, or Excellent with Itemization Overhaul) and [b]Max traits added[/b] (0-5, default 2).
+[*] [b]Trait whitelist:[/b] any trait, modded ones included, with a silver price. Starts with ten combat traits, from Tough (600) to Bloodlust (200).
+[*] [b]Item eras, Unknown materials and Combat drugs:[/b] change the era of any weapon, apparel or modded material, and which drugs a reroll takes away.
+[*] Options for Elite Raid Plus and Itemization Overhaul jewelry, and Reset all to defaults.
 [/list]
 
 [h2]Compatibility[/h2]
@@ -67,11 +65,10 @@ Not tested:
 [list]
 [*] The Isekai Guild's legendary hero isn't recognized as a hero yet. With Visitors ticked, it gets the button like any visitor.
 [*] Combat Extended and Itemization Overhaul have no 1.7 versions, so they were tested on 1.6 only.
+[*] The "What gets rerolled" options were added later and tested on 1.7 only.
 [/list]
 
 [b]Save safety:[/b] Downgrade stores a small record on each rerolled pawn (its budget and the traits it was given). A save with rerolled pawns loaded fine after removing Combat Extended and Itemization Overhaul, and the budgets survived. Removing Downgrade itself from a colony hasn't been tested, so back up your save first if you try it.
-
-If you run into a conflict, let me know on the issue tracker linked above.
 
 [h2]What it doesn't touch[/h2]
 [list]
@@ -85,9 +82,7 @@ If you run into a conflict, let me know on the issue tracker linked above.
 [h2]How this mod was built[/h2]
 Full transparency: the code for this mod was written by Claude (Anthropic's AI), as my development partner. It followed a structured process called [url=https://github.com/github/spec-kit]Spec Kit[/url]: a written spec of exactly what the mod should do, a technical plan checked against RimWorld's own code, a step-by-step task list, and only then the code. Every decision along the way, from how the budget is split to whether bioferrite counts as Industrial, was made by a person.
 
-Every in-game test was played by a person in a real running game: on RimWorld 1.7 with Big and Small, V.O.I.D., Elite Raid Plus and Isekai, and on RimWorld 1.6 with Combat Extended, Itemization Overhaul, V.O.I.D., Elite Raid Plus and Isekai. The tests covered raids of twenty pawns, rerolling the same pawn ten times, save and reload, colonists, visitors and traders. The specs, plans, test records and full history are public: [url=https://github.com/DaraynLB/Downgrade]https://github.com/DaraynLB/Downgrade[/url]
-
-[url=https://steamcommunity.com/profiles/76561197962996856/myworkshopfiles/?appid=294100][img]https://raw.githubusercontent.com/DaraynLB/Downgrade/main/docs/images/other-mods-banner.jpg[/img][/url]
+Every in-game test was played by a person in a real running game, on RimWorld 1.7 and on 1.6 with every mod listed above. The specs, plans, test records and full history are public: [url=https://github.com/DaraynLB/Downgrade]https://github.com/DaraynLB/Downgrade[/url]
 
 [h2]Credits[/h2]
 Built with the help of Claude (Anthropic).

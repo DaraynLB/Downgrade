@@ -155,6 +155,13 @@ namespace Downgrade
         /// </summary>
         public Hediff SwapPart(HediffDef def, BodyPartRecord part)
         {
+            // The same era part is already there (Downgrade gave it last time and bought it again): keep it.
+            // Adding a second one would merge into it (Hediff.TryMergeWith: same def, same part), and the
+            // clean-up below would then remove the only one, leaving the part's children missing (#4).
+            var same = pawn.health.hediffSet.hediffs.FirstOrDefault(x => x.def == def && x.Part == part);
+            if (same != null)
+                return same;
+
             var replaced = pawn.health.hediffSet.hediffs.Where(x => x.Part != null && IsAtOrBelow(x.Part, part)).ToList();
             var h = pawn.health.AddHediff(def, part);
             // A modded part whose class doesn't restore the body part leaves the old one on: take it off now

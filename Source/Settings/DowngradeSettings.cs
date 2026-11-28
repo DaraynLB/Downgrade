@@ -16,6 +16,10 @@ namespace Downgrade
         public bool allowColonists;
         public bool allowNamedBosses;
 
+        // What gets rerolled (PRD decision 23, FR-028). Off leaves that part of every pawn alone.
+        public bool rerollImplants = true;
+        public bool removeCombatDrugs = true;
+
         // Leftover budget. qualityCapAuto = "Automatic (Masterwork, or Excellent with Itemization Overhaul)".
         public bool qualityCapAuto = true;
         public QualityCategory qualityCap = QualityCategory.Masterwork;
@@ -92,6 +96,7 @@ namespace Downgrade
             allowHostile = true;
             allowVisitors = allowTraders = allowPrisoners = allowColonists = false;
             allowNamedBosses = false;
+            rerollImplants = removeCombatDrugs = true;
             qualityCapAuto = true;
             qualityCap = QualityCategory.Masterwork;
             maxTraitsAdded = 2;
@@ -113,6 +118,8 @@ namespace Downgrade
             Scribe_Values.Look(ref allowPrisoners, "allowPrisoners", false);
             Scribe_Values.Look(ref allowColonists, "allowColonists", false);
             Scribe_Values.Look(ref allowNamedBosses, "allowNamedBosses", false);
+            Scribe_Values.Look(ref rerollImplants, "rerollImplants", true);
+            Scribe_Values.Look(ref removeCombatDrugs, "removeCombatDrugs", true);
             Scribe_Values.Look(ref qualityCapAuto, "qualityCapAuto", true);
             Scribe_Values.Look(ref qualityCap, "qualityCap", QualityCategory.Masterwork);
             Scribe_Values.Look(ref maxTraitsAdded, "maxTraitsAdded", 2);

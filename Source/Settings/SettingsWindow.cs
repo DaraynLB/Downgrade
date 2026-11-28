@@ -52,6 +52,7 @@ namespace Downgrade
             float y = 0f;
 
             WhoCanBeRerolled(view.width, ref y);
+            WhatGetsRerolled(view.width, ref y);
             LeftoverBudget(view.width, ref y);
             TraitWhitelist(view.width, ref y);
             Compatibility(view.width, ref y);
@@ -75,6 +76,15 @@ namespace Downgrade
             Check("Downgrade.Settings.Who.Prisoners", ref Settings.allowPrisoners, w, ref y);
             Check("Downgrade.Settings.Who.Colonists", ref Settings.allowColonists, w, ref y);
             Check("Downgrade.Settings.Who.Bosses", ref Settings.allowNamedBosses, w, ref y);
+        }
+
+        // ---------- What gets rerolled (PRD decision 23, FR-028) ----------
+
+        private static void WhatGetsRerolled(float w, ref float y)
+        {
+            Header("Downgrade.Settings.What", w, ref y);
+            Check("Downgrade.Settings.What.Implants", ref Settings.rerollImplants, w, ref y);
+            Check("Downgrade.Settings.What.Drugs", ref Settings.removeCombatDrugs, w, ref y);
         }
 
         // ---------- Section 2 ----------
@@ -223,7 +233,8 @@ namespace Downgrade
                 return;
             Header("Downgrade.Settings.Compat", w, ref y);
             if (CompatERP.Active)
-                Check("Downgrade.Settings.Compat.EliteRaid", ref Settings.rerollEliteRaidBionics, w, ref y);
+                Check("Downgrade.Settings.Compat.EliteRaid", ref Settings.rerollEliteRaidBionics, w, ref y,
+                    disabledNote: Settings.rerollImplants ? null : "Downgrade.Settings.Compat.EliteRaid.Off");
             if (CompatIO.Active)
                 Check("Downgrade.Settings.Compat.Jewelry", ref Settings.eraCheckJewelry, w, ref y);
         }
@@ -317,6 +328,11 @@ namespace Downgrade
         {
             Header("Downgrade.Settings.Drugs", w, ref y);
             Note("Downgrade.Settings.Drugs.Note".Translate(), w, ref y);
+            // FR-028: with drug removal off the list is shown greyed out and can't be changed; the
+            // player's per-drug choices stay as they are for when it's turned back on.
+            bool locked = !Settings.removeCombatDrugs;
+            if (locked)
+                Note("Downgrade.Settings.Drugs.Off".Translate(), w, ref y);
             var row = NextRow(w, ref y);
             drugSearch = Search(row, drugSearch);
             ColumnHeaders("Downgrade.Settings.Drugs.Column".Translate(), "Downgrade.Settings.EraColumn".Translate(), w, ref y);
@@ -341,9 +357,9 @@ namespace Downgrade
 
                 bool now = combat;
                 var checkPos = new Vector2(row.x + 4f, row.y + (row.height - 24f) / 2f);
-                Widgets.Checkbox(checkPos, ref now);
+                Widgets.Checkbox(checkPos, ref now, disabled: locked);
                 var labelRect = new Rect(checkPos.x + 32f, row.y, row.width - EraButtonW - 48f, row.height);
-                if (!now)
+                if (!now || locked)
                     GUI.color = DimText;
                 Text.Anchor = TextAnchor.MiddleLeft;
                 Widgets.Label(labelRect, label);
@@ -361,7 +377,7 @@ namespace Downgrade
                 Text.Anchor = TextAnchor.MiddleRight;
                 Widgets.Label(new Rect(row.xMax - EraButtonW - 8f, row.y, EraButtonW, row.height), Eras.Label(Eras.EffectiveEra(drug)));
                 Text.Anchor = TextAnchor.UpperLeft;
-                if (now != combat)
+                if (now != combat && !locked)
                 {
                     if (now == auto)
                         Settings.combatDrugOverrides.Remove(drug.defName);
@@ -474,23 +490,32 @@ namespace Downgrade
             y += h + 2f;
         }
 
-        private static void Check(string key, ref bool value, float w, ref float y)
+        /// <param name="disabledNote">When set, the option is greyed out and can't be changed, and this
+        /// key's text is added to the tooltip to say why (FR-028).</param>
+        private static void Check(string key, ref bool value, float w, ref float y, string disabledNote = null)
         {
             var row = NextRow(w, ref y);
-            var hit = LeftCheckbox(new Rect(row.x, row.y, Mathf.Min(row.width, 520f), row.height), key.Translate(), ref value);
-            TooltipHandler.TipRegion(hit, (key + ".Tip").Translate());
+            bool disabled = disabledNote != null;
+            var hit = LeftCheckbox(new Rect(row.x, row.y, Mathf.Min(row.width, 520f), row.height), key.Translate(), ref value, disabled);
+            string tip = (key + ".Tip").Translate();
+            if (disabled)
+                tip += "\n\n" + disabledNote.Translate();
+            TooltipHandler.TipRegion(hit, tip);
         }
 
         /// <summary>Checkbox on the left, label after it, the whole thing clickable; same look as the lists.</summary>
-        private static Rect LeftCheckbox(Rect rect, string label, ref bool value)
+        private static Rect LeftCheckbox(Rect rect, string label, ref bool value, bool disabled = false)
         {
             var pos = new Vector2(rect.x + 4f, rect.y + (rect.height - 24f) / 2f);
-            Widgets.Checkbox(pos, ref value);
+            Widgets.Checkbox(pos, ref value, disabled: disabled);
             var labelRect = new Rect(pos.x + 32f, rect.y, Text.CalcSize(label).x + 4f, rect.height);
+            if (disabled)
+                GUI.color = DimText;
             Text.Anchor = TextAnchor.MiddleLeft;
             Widgets.Label(labelRect, label);
             Text.Anchor = TextAnchor.UpperLeft;
-            if (Widgets.ButtonInvisible(labelRect))
+            GUI.color = Color.white;
+            if (!disabled && Widgets.ButtonInvisible(labelRect))
                 value = !value;
             var hit = new Rect(rect.x, rect.y, labelRect.xMax - rect.x, rect.height);
             Widgets.DrawHighlightIfMouseover(hit);

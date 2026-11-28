@@ -59,4 +59,19 @@ compatibility is verified here.
 | C3 | Elite Raid Plus | Death refusal and the shield survive a reroll. Its bionics are replaced by default, and kept with the setting off |
 | C4 | Itemization Overhaul Jewelry & Charms | A charm is untouched by default, and era-checked with the setting on |
 
+## Session D: keeping implants and drugs (FR-028, PRD decision 23), RimWorld 1.7
+
+Mods: Harmony, Core + DLCs, [RH2] V.O.I.D., Elite Raid Plus, Downgrade. One V.O.I.D. elite per step
+(Debug actions → Spawn pawn → `RH_VOID_Elite`), given an active go-juice high (Add hediff →
+"High on go-juice") and, if possible, go-juice in its inventory. Reroll to Medieval each time.
+
+| # | Settings | Expect |
+|---|---|---|
+| D1 | Defaults | "What gets rerolled" sits after "Who can be rerolled", both options ticked. The reroll line removes V.O.I.D. implants and `GoJuiceHigh` as before (I > 0) |
+| D2 | "Reroll implants and bionics" off | Settings: the Elite Raid Plus option is greyed out with the reason in its tooltip. Reroll line: `I=0`, no implant in removed, no body part in added; the high is still removed. Health tab: every implant still there. Weapons and apparel replaced as usual |
+| D3 | "Remove combat drugs and their effects" off (implants back on) | Settings: the Combat drugs list is greyed out with the note above it, and ticks can't be changed. Reroll line: no drug or `GoJuiceHigh` in removed; implants replaced. Health and Gear tabs: high and inventory doses still there |
+| D4 | Implants off, then on, on the same pawn | Reroll the D1 pawn again with implants off (`I=0`, its peg legs stay), then with implants on: the implant budget is back to its first value |
+| D5 | Both off, a pawn with nothing else above the era | "… has no gear above Medieval." and a `Skip` line |
+| D6 | Reset all to defaults | Both options ticked again; settings file has no `rerollImplants`/`removeCombatDrugs` entries; the per-drug ticks changed before D3 survived the drugs-off period |
+
 Items not tested in a session are recorded as **untested** in the release notes (Principle VI).
