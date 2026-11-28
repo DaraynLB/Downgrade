@@ -77,10 +77,11 @@ recorded --reroll--> recorded (given items/traits replaced; budgets += newly fou
 |---|---|---|
 | `allowHostile`, `allowVisitors`, `allowTraders`, `allowPrisoners`, `allowColonists` | bool | true, false, false, false, false |
 | `allowNamedBosses` | bool | false |
+| `rerollImplants`, `removeCombatDrugs` | bool | true, true. Off leaves every pawn's implants, or its combat drugs and their active effects, alone (PRD decision 23, FR-028) |
 | `qualityCap` | QualityCategory? | null, meaning automatic: Masterwork, or Excellent with Itemization Overhaul |
 | `maxTraitsAdded` | int, 0–5 | 2 |
 | `traitCosts` | dict `"defName:degree"` → (enabled bool, cost int) | from `TraitWhitelistDef` |
-| `rerollEliteRaidBionics` | bool | true |
+| `rerollEliteRaidBionics` | bool | true (no effect while `rerollImplants` is off) |
 | `eraCheckJewelry` | bool | false |
 | `itemEraOverrides` | dict ThingDef defName → TechLevel | empty (Undefined → Spacer) |
 | `stuffEraOverrides` | dict stuff defName → TechLevel | empty (table, then price guess) |

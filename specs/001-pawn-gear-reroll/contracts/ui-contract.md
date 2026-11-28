@@ -48,23 +48,29 @@ What the player sees and does. Text in quotes is the English default; all string
 Sections in this order, scrollable:
 
 1. **Who can be rerolled**: 5 checkboxes, plus "Allow named bosses and heroes".
-2. **Leftover budget**:
+2. **What gets rerolled** (PRD decision 23): "Reroll implants and bionics" and "Remove combat drugs and
+   their effects", both default on, each with a tooltip. Turning one off leaves that part of every pawn
+   alone (FR-028).
+3. **Leftover budget**:
    - quality cap dropdown, with "Automatic (Masterwork, or Excellent with Itemization Overhaul)"
      plus each quality
    - max traits added, a slider from 0 to 5
-3. **Trait whitelist**: a search box, then one row per trait degree with an enabled checkbox, the
+4. **Trait whitelist**: a search box, then one row per trait degree with an enabled checkbox, the
    label and a cost field. "Reset to starter list" button.
-4. **Compatibility**:
-   - "Reroll bionics added by Elite Raid Plus" (shown only when Elite Raid Plus is loaded)
+5. **Compatibility**:
+   - "Reroll bionics added by Elite Raid Plus" (shown only when Elite Raid Plus is loaded); greyed out
+     while "Reroll implants and bionics" is off
    - "Era-check jewelry and charms" (shown only when Itemization Overhaul is loaded)
-5. **Item eras**: with the search box empty, the weapons and apparel with no tech level (default
+6. **Item eras**: with the search box empty, the weapons and apparel with no tech level (default
    Spacer) plus every item the player has already changed; typing searches every weapon and
    apparel item (default: its own era). Each row has an era dropdown (PRD decision 18).
-6. **Unknown materials**: a searchable list of stuff not in the material table, each with an era
+7. **Unknown materials**: a searchable list of stuff not in the material table, each with an era
    dropdown (default from the price guess).
-7. **Combat drugs**: a searchable list of every drug, each with a "Combat drug" checkbox
+8. **Combat drugs**: a searchable list of every drug, each with a "Combat drug" checkbox
    pre-filled by the automatic detection, its tech level, and a "(changed)" marker when the player
-   overrode it.
-8. **Reset all to defaults** button.
+   overrode it. The whole list is
+   greyed out (still readable, not editable) while "Remove combat drugs and their effects" is off; the
+   ticks are kept.
+9. **Reset all to defaults** button.
 
 Every change applies immediately and is saved when the window closes.

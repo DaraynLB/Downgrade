@@ -15,6 +15,7 @@ Select one pawn or a whole raid, click **Reroll gear**, and pick Neolithic, Medi
 - **The budget is the value of what was taken,** kept separately for weapons, apparel and implants. It buys the best era gear it can, then raises that gear's quality (up to Masterwork, or Excellent with Itemization Overhaul), then buys combat traits from a whitelist. The rest is discarded.
 - **Fair to reroll again:** the budget is recorded at a pawn's first reroll, and traits a reroll added are removed on the next one.
 - **No loot:** replaced items are destroyed, not dropped.
+- **Implants and drugs are optional:** two settings, both on by default, let players leave every pawn's implants, or its combat drugs and their effects, alone. Kept implants add nothing to the budget.
 - Hostile pawns get the button by default. Visitors, traders, prisoners and colonists can be turned on in the settings, and rerolling your own colonists or prisoners always asks first.
 
 Every setting is explained in the [player's guide to the settings](docs/settings-guide.md).

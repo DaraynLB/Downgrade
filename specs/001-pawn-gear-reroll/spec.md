@@ -35,6 +35,7 @@
 
 - Q: A Neolithic reroll gave a raider tribal wear made of human leather. Is that allowed? → A: No. Replacement gear is never made from human leather, nor from the leather of any other humanlike race (modded races included). A leather an animal also gives, such as lizardskin, stays allowed. Gear the pawn already wears is unaffected unless it is above the era for another reason (PRD decision 17).
 - Q: A mod labels some of its own sci-fi gear as low-tech (V.O.I.D.'s Voidtech skin), so a Medieval reroll hands it out. Can the player correct that? → A: Yes. The era list in settings can search any weapon or apparel and override its era; unlabeled items are still listed by default (PRD decision 18).
+- Q: A Workshop player asked to keep raiders' implants and drug effects "to preserve difficulty". Can implants and drugs be left alone? → A: Yes, with two global options, "Reroll implants and bionics" and "Remove combat drugs and their effects", in a new "What gets rerolled" settings section. Both default on (today's behavior) and apply to every pawn. Off is all or nothing: every implant stays, or every combat drug dose and active effect stays. Kept implants add nothing to the budget. While an option is off, its dependent setting is greyed out: the Elite Raid Plus bionics option for implants, and the Combat drugs list for drugs, whose ticks are kept (PRD decision 23).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -346,6 +347,8 @@ rule for that mod.
   game restarts:
   - eligible pawn categories (default Hostile only)
   - allow named bosses and heroes (default off)
+  - reroll implants and bionics (default on) and remove combat drugs and their effects (default
+    on), see FR-028
   - quality cap (default Masterwork, or Excellent with Itemization Overhaul)
   - trait whitelist with per-trait costs (default list in PRD §4.5)
   - trait limit (default 2)
@@ -357,6 +360,14 @@ rule for that mod.
   - which drugs count as combat drugs (default: detected from each drug's effects)
 - **FR-021**: The trait whitelist MUST list every trait in the game, including modded traits, and
   let the player search it.
+- **FR-028**: With "Reroll implants and bionics" off, a reroll MUST leave every implant and body
+  part on every pawn unchanged (FR-009 doesn't apply), and the implant budget MUST be 0, so it adds
+  nothing to the trait pool. With "Remove combat drugs and their effects" off, a reroll MUST leave
+  every drug in the inventory and every active drug effect unchanged (FR-010 doesn't apply). The
+  other parts of a reroll are unaffected. A pawn's recorded implant budget (FR-015) MUST be kept,
+  so turning the option back on restores it. While implants are off, the Elite Raid Plus bionics
+  option MUST be shown greyed out; while drugs are off, the Combat drugs list MUST be shown greyed
+  out and the player's per-drug choices MUST be kept (Clarifications 2026-11-27).
 
 **Compatibility** (each rule applies only when that mod is loaded; Downgrade MUST work with any of
 them absent)

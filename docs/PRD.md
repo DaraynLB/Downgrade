@@ -48,8 +48,8 @@ Only items **above** the chosen era are replaced. Items at or below the era are 
 |---|---|
 | Weapons | Replaced with an era weapon of the same role: ranged stays ranged, melee stays melee. |
 | Armor and clothing | Replaced slot for slot with era apparel that the pawn's body can actually wear. This matters for modded races such as Big and Small or serpent races. |
-| Implants and bionics | Replaced with the era's version of that body part, or removed if the era has none. Implants stay allowed but never above the era. Bionics added by Elite Raid Plus are included by default (option). |
-| Drugs | Above-era combat drugs are removed from inventory, along with their active effects. A combat drug is a drug whose effect improves a pawn in a fight: a combat body capacity or stat (for example consciousness, moving, sight, shooting accuracy, melee dodge, attack speed, incoming damage) or pain reduction. Drugs that only affect mood, social, trade, learning or other non-combat stats are left alone, even above the era. Detected from each drug's effects; adjustable per drug in mod options. |
+| Implants and bionics | Replaced with the era's version of that body part, or removed if the era has none. Implants stay allowed but never above the era. Bionics added by Elite Raid Plus are included by default (option). A global option (default on) turns implant rerolling off entirely, so every implant stays (decision 23). |
+| Drugs | Above-era combat drugs are removed from inventory, along with their active effects. A combat drug is a drug whose effect improves a pawn in a fight: a combat body capacity or stat (for example consciousness, moving, sight, shooting accuracy, melee dodge, attack speed, incoming damage) or pain reduction. Drugs that only affect mood, social, trade, learning or other non-combat stats are left alone, even above the era. Detected from each drug's effects; adjustable per drug in mod options. A global option (default on) turns drug removal off entirely, so both the doses and their effects stay (decision 23). |
 | Materials | Replacement gear only uses materials allowed in the era (see 4.4). |
 | Jewelry and charms | Left alone by default. A mod option era-checks them like apparel. |
 | Relic-tier items (Itemization Overhaul) | Always skipped. They stay on the pawn even when above the era, so a faction's reclaim-the-relic storyline keeps working. |
@@ -101,6 +101,8 @@ Only items **above** the chosen era are replaced. Items at or below the era are 
 - Maximum quality from leftover budget. Default Masterwork, or Excellent with Itemization Overhaul.
 - Trait whitelist: a searchable list of every trait in the game, including modded traits, each with a silver cost. Starts with the list in 4.5.
 - Maximum traits added per pawn. Default 2.
+- Reroll implants and bionics. Default on (decision 23).
+- Remove combat drugs and their effects. Default on (decision 23).
 - Reroll bionics added by Elite Raid Plus. Default on.
 - Era-check jewelry and charms. Default off.
 - Era assignments for any weapon or apparel, with unlabeled items listed by default (4.2), and for unknown materials (4.4).
@@ -165,3 +167,4 @@ All decided by the customer on 2026-11-05. The explainer doc is [Downgrade — Q
 | 20 | Bioferrite's era (2026-11-27) | Industrial, in the material table. The price guess made it Neolithic, so tribal rerolls could hand out bioferrite gear. Found in testing (T063) |
 | 21 | RimWorld logo in the Workshop art (2026-11-27) | Kept |
 | 22 | Workshop artwork (2026-11-27) | The new "Designer (6)" art replaces the earlier preview (a dog pressing the Downgrade button between a sci-fi raider and a medieval one). It keeps the RimWorld logo |
+| 23 | Options to keep implants and drugs (2026-11-27, requested in a Workshop comment "to preserve difficulty") | Two global options in a new "What gets rerolled" settings section, applying to every pawn: **Reroll implants and bionics** and **Remove combat drugs and their effects**. Both default **on** (today's behavior). All or nothing: with implants off, every implant stays; with drugs off, both the inventory doses and the active effects stay. Kept implants add nothing to the budget, so augmented pawns get fewer traits. While implants are off, the Elite Raid Plus bionics option is greyed out; while drugs are off, the Combat drugs list is greyed out (its ticks are kept) |

@@ -37,6 +37,14 @@
   <Downgrade.Settings.Who.Bosses>Allow named bosses and heroes</Downgrade.Settings.Who.Bosses>
   <Downgrade.Settings.Who.Bosses.Tip>Bosses and heroes from other mods (for example Itemization Overhaul's Apex champions) are left alone unless this is on.</Downgrade.Settings.Who.Bosses.Tip>
 
+  <!-- What gets rerolled (PRD decision 23) -->
+  <Downgrade.Settings.What>What gets rerolled</Downgrade.Settings.What>
+  <Downgrade.Settings.What.Info>Choose what a reroll may change. These apply to every pawn. Weapons and apparel above the era are always replaced.\n\nTurn implants or drugs off to keep pawns as tough as they arrived: they keep those, while their weapons and armor still follow the era.</Downgrade.Settings.What.Info>
+  <Downgrade.Settings.What.Implants>Reroll implants and bionics</Downgrade.Settings.What.Implants>
+  <Downgrade.Settings.What.Implants.Tip>When on, implants and bionics above the era become the era's version of that body part, or a natural one. When off, every pawn keeps all its implants, and they add nothing to the budget, so augmented pawns get fewer traits.</Downgrade.Settings.What.Implants.Tip>
+  <Downgrade.Settings.What.Drugs>Remove combat drugs and their effects</Downgrade.Settings.What.Drugs>
+  <Downgrade.Settings.What.Drugs.Tip>When on, combat drugs above the era are taken out of the inventory and their active effects, such as a go-juice high, are removed. When off, every pawn keeps its drugs and their effects. Addictions always stay.</Downgrade.Settings.What.Drugs.Tip>
+
   <!-- Section 2: Leftover budget -->
   <Downgrade.Settings.Budget>Leftover budget</Downgrade.Settings.Budget>
   <Downgrade.Settings.Budget.Info>When a pawn is rerolled, the value of its above-era gear becomes its budget. Weapons, apparel and implants each have their own.\n\nThe budget first buys the best era gear it can afford. What is left raises that gear's quality, up to the cap set here, then buys traits from the whitelist below. Anything still left is discarded.</Downgrade.Settings.Budget.Info>
@@ -60,6 +68,7 @@
   <Downgrade.Settings.Compat.Info>Options for other mods in your mod list. Only options for mods that are loaded are shown.</Downgrade.Settings.Compat.Info>
   <Downgrade.Settings.Compat.EliteRaid>Reroll bionics added by Elite Raid Plus</Downgrade.Settings.Compat.EliteRaid>
   <Downgrade.Settings.Compat.EliteRaid.Tip>When off, elite raiders keep the bionics Elite Raid Plus gave them. Their elite buffs are never touched either way.</Downgrade.Settings.Compat.EliteRaid.Tip>
+  <Downgrade.Settings.Compat.EliteRaid.Off>Has no effect while "Reroll implants and bionics" is off: every pawn keeps its implants.</Downgrade.Settings.Compat.EliteRaid.Off>
   <Downgrade.Settings.Compat.Jewelry>Era-check jewelry and charms</Downgrade.Settings.Compat.Jewelry>
   <Downgrade.Settings.Compat.Jewelry.Tip>When on, Itemization Overhaul jewelry and charms above the era are replaced like other apparel. Relics are always left alone.</Downgrade.Settings.Compat.Jewelry.Tip>
 
@@ -79,6 +88,7 @@
   <Downgrade.Settings.Drugs.Note>Combat drugs above the era are taken away in a reroll, along with their active effects. Addictions stay. The ticks start from each drug's own effects.</Downgrade.Settings.Drugs.Note>
   <Downgrade.Settings.Drugs.Column>Combat drug</Downgrade.Settings.Drugs.Column>
   <Downgrade.Settings.Drugs.Changed>(changed)</Downgrade.Settings.Drugs.Changed>
+  <Downgrade.Settings.Drugs.Off>"Remove combat drugs and their effects" is off, so no drug is taken. Your choices below are kept for when you turn it back on.</Downgrade.Settings.Drugs.Off>
 
   <!-- Section 8: Reset -->
   <Downgrade.Settings.Reset>Reset</Downgrade.Settings.Reset>

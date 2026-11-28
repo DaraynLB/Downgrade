@@ -84,6 +84,13 @@ namespace Downgrade
         public TechLevel era;
         public bool firstReroll;
 
+        /// <summary>
+        /// Implants left alone this time ("Reroll implants and bionics" off, or an Elite Raid Plus elite with
+        /// its option off). The implant budget is 0 for this reroll; the pawn's recorded implant budget and
+        /// installed era parts stay in its record for a later reroll (FR-028).
+        /// </summary>
+        public bool implantsKept;
+
         public List<Thing> removeThings = new List<Thing>();
         public List<Hediff> removeHediffs = new List<Hediff>();
 

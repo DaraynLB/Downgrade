@@ -31,8 +31,8 @@ What happens to each kind of gear:
 |---|---|
 | Weapons | Replaced with an era weapon of the same kind: ranged stays ranged, melee stays melee. A weapon carried in the inventory is replaced too, and its replacement goes back into the inventory. Grenades and one-shot launchers are removed when above the era but never handed out. |
 | Armor and clothing | Replaced slot for slot with era apparel the pawn's body can actually wear, including modded bodies such as Big and Small's giants and lamias. If nothing from the era fits a slot, the slot is left empty. |
-| Implants and bionics | Each becomes the best era part the budget allows for that body part (peg legs, wooden feet and wooden hands in Neolithic and Medieval), or a natural body part when the era has none. A brain implant such as a painstopper is simply removed. A hostile mechanitor keeps its mechlink. |
-| Drugs | Combat drugs above the era are taken out of the inventory, and their active effects (such as a go-juice high) are removed. Addictions stay. See **Combat drugs** below. |
+| Implants and bionics | Each becomes the best era part the budget allows for that body part (peg legs, wooden feet and wooden hands in Neolithic and Medieval), or a natural body part when the era has none. A brain implant such as a painstopper is simply removed. A hostile mechanitor keeps its mechlink. You can turn this off under **What gets rerolled**. |
+| Drugs | Combat drugs above the era are taken out of the inventory, and their active effects (such as a go-juice high) are removed. Addictions stay. See **Combat drugs** below. You can turn this off under **What gets rerolled**. |
 | Everything else | Left alone: food, medicine, silver, and drugs that don't help in a fight. |
 
 An example from testing: a mercenary sniper rerolled to Medieval lost a sniper rifle, a gas mask and a flak vest, and got a recurve bow and a ceremonial cultist mask. Nothing medieval fit the vest's slot under the parka the sniper kept, so that slot stayed empty.
@@ -78,6 +78,32 @@ Your own colonists get the button. Rerolling them asks for confirmation first.
 **Default:** off.
 
 Named bosses from other mods, such as Itemization Overhaul's Apex champions, never get the button unless this is on. Even with it on, a boss still needs its group ticked above. For example, an Apex champion arrives without a faction, so it counts as a visitor.
+
+## What gets rerolled
+
+Choose what a reroll may change. These two options apply to every pawn. Weapons and apparel above the era are always replaced.
+
+Turn one off to keep pawns as tough as they arrived. A V.O.I.D. elite with implants off still trades its ultra-tech gun and power armor for medieval gear, but keeps all fifty of its implants.
+
+### Reroll implants and bionics
+
+**Default:** on.
+
+When on, implants and bionics above the era become the era's version of that body part, or a natural one (see the table above). When off, every pawn keeps all its implants.
+
+Implants a pawn keeps add nothing to its budget, so a heavily augmented pawn gets fewer traits. In testing, a V.O.I.D. elite's implants were worth about 664,000 silver. With implants off, its traits came only from what its gun and armor were worth.
+
+Turning this off never loses anything. Downgrade keeps the implant budget it recorded for the pawn, and once you turn the option back on, the next reroll spends it again. That works whether the pawn's first reroll had implants on or off.
+
+While this is off, **Reroll bionics added by Elite Raid Plus** is greyed out, because every pawn keeps its implants anyway.
+
+### Remove combat drugs and their effects
+
+**Default:** on.
+
+When on, combat drugs above the era are taken out of the inventory, and their active effects, such as a go-juice high, are removed. When off, every pawn keeps both: a raider with go-juice and yayo in its pack and a go-juice high keeps all three. Addictions always stay, either way.
+
+While this is off, the **Combat drugs** list is greyed out and can't be changed. Your choices in it are kept for when you turn this back on.
 
 ## Leftover budget
 
@@ -144,6 +170,8 @@ These options only appear when the mod they belong to is loaded.
 
 When on, the bionics Elite Raid Plus gave an elite raider are replaced like any other implant. When off, elite raiders keep **all** their implants. Their elite buffs, such as Death Refusal or a hit-count shield, are never touched either way.
 
+This option is greyed out while **Reroll implants and bionics** is off, since every pawn keeps its implants then.
+
 ### Era-check jewelry and charms
 
 **Default:** off. Shown only with Itemization Overhaul.
@@ -206,9 +234,11 @@ A drug counts as a combat drug when its effects help in a fight, pain reduction 
 
 Untick a drug to let pawns keep it, or tick one to have it taken away. In testing, unticking go-juice let a colonist keep a go-juice dose through a reroll, and ticking it again had the next reroll take it.
 
+To let pawns keep **every** drug, turn off **Remove combat drugs and their effects** under **What gets rerolled** instead. This list is then greyed out, and your ticks are kept for later.
+
 ## Reset all to defaults
 
-**Reset all to defaults** asks first, then puts every setting on this page back to its default: Hostile pawns only, Automatic quality, 2 traits, the starter trait list, Elite Raid Plus bionics rerolled, jewelry left alone, and no item, material or drug changes. The last era you picked for rerolls is kept.
+**Reset all to defaults** asks first, then puts every setting on this page back to its default: Hostile pawns only, implants and drugs both rerolled, Automatic quality, 2 traits, the starter trait list, Elite Raid Plus bionics rerolled, jewelry left alone, and no item, material or drug changes. The last era you picked for rerolls is kept.
 
 ## For bug reports: the log and Dev Mode tools
 
@@ -229,4 +259,4 @@ With Combat Extended, a rerolled gun's ammo is removed along with the gun, and t
 
 **Removing it:** Downgrade saves a small record on each rerolled pawn (its budget and the traits it was given), so rerolls stay fair across saves. Removing Downgrade from a colony hasn't been tested. Back up your save first if you try it. Removing Combat Extended or Itemization Overhaul from a colony with rerolled pawns was tested and works: the budgets survive.
 
-**Turning its effect off without removing it:** untick every group under **Who can be rerolled**. Nobody gets the button, and the mod does nothing. Gear already rerolled stays as it is.
+**Turning its effect off without removing it:** untick every group under **Who can be rerolled**. Nobody gets the button, and the mod does nothing. Gear already rerolled stays as it is. To keep the button but leave implants or drugs alone, use **What gets rerolled** instead.

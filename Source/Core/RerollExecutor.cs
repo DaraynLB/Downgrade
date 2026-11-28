@@ -204,13 +204,17 @@ namespace Downgrade
             r.hasRecord = true;
             r.weaponBudget = plan.Budget(GearCategory.Weapon).budget;
             r.apparelBudget = plan.Budget(GearCategory.Apparel).budget;
-            r.implantBudget = plan.Budget(GearCategory.Implant).budget;
+            // Implants kept (FR-028): keep the recorded implant budget and installed era parts as they were,
+            // so a later reroll with implants on starts from them again.
+            if (!plan.implantsKept)
+                r.implantBudget = plan.Budget(GearCategory.Implant).budget;
             // Ammo is recorded too, so the next reroll takes it away with the weapon it came with.
             r.givenThings = plan.addThings.Select(p => p.made)
                 .Concat(ammo.SelectMany(a => a.stacks))
                 .ToList();
             r.addedTraits = plan.addTraits.Select(t => new AddedTrait { def = t.def, degree = t.degree }).ToList();
-            r.givenHediffs = plan.addHediffs.Select(h => GivenHediff.From(pawn, h.def, h.part)).ToList();
+            if (!plan.implantsKept)
+                r.givenHediffs = plan.addHediffs.Select(h => GivenHediff.From(pawn, h.def, h.part)).ToList();
             r.lastEra = plan.era;
         }
     }
