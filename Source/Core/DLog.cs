@@ -30,8 +30,30 @@ namespace Downgrade
             Log.Message($"{Prefix}Dry run {PawnId(plan.pawn)} to {Eras.Label(plan.era)}: " +
                         (plan.NothingToDo ? $"nothing above {Eras.Label(plan.era)}." : plan.Describe() + "."));
 
+        public static void DrugClass(ThingDef drug, TechLevel era, bool combat, bool overridden) =>
+            Log.Message($"{Prefix}Drug {drug.defName}: {Eras.Label(era)}, combat={(combat ? "yes" : "no")} " +
+                        $"({(overridden ? "override" : "auto")}).");
+
+        public static void EraParts(TechLevel era, IEnumerable<string> parts) =>
+            Log.Message($"{Prefix}Era parts for {Eras.Label(era)}: {string.Join("; ", parts)}.");
+
+        public static void HumanLeather(IEnumerable<string> leathers, int candidatesUsingThem) =>
+            Log.Message($"{Prefix}Humanlike leathers excluded: {string.Join(", ", leathers)}. " +
+                        $"Pool candidates using them: {candidatesUsingThem}.");
+
+        public static void UnknownMaterial(ThingDef stuff, TechLevel era, bool overridden, IEnumerable<string> usePerEra) =>
+            Log.Message($"{Prefix}Material {stuff.defName}: {Eras.Label(era)} ({(overridden ? "override" : "guess")}), " +
+                        $"pool candidates {string.Join(" ", usePerEra)}.");
+
+        public static void TraitWhitelist(IEnumerable<string> entries) =>
+            Log.Message($"{Prefix}Trait whitelist in memory: {string.Join(", ", entries)}.");
+
         public static void Skip(Pawn p, TechLevel era) =>
             Log.Message($"{Prefix}Skip {p.LabelShort}: nothing above {Eras.Label(era)}.");
+
+        public static void Batch(TechLevel era, int rerolled, int skipped, int noButton, long ms) =>
+            Log.Message($"{Prefix}Batch to {Eras.Label(era)}: {rerolled} rerolled, {skipped} skipped " +
+                        $"({noButton} with no button) in {ms} ms.");
 
         public static void RerollFailed(Pawn p, string reason) =>
             Log.Warning($"{Prefix}Reroll failed for {p.LabelShort}, left unchanged: {reason}");

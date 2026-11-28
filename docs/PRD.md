@@ -54,7 +54,7 @@ Only items **above** the chosen era are replaced. Items at or below the era are 
 | Jewelry and charms | Left alone by default. A mod option era-checks them like apparel. |
 | Relic-tier items (Itemization Overhaul) | Always skipped. They stay on the pawn even when above the era, so a faction's reclaim-the-relic storyline keeps working. |
 
-**Unlabeled items:** an item that declares no era is treated as **Spacer**. Mod options list every unlabeled item so she can assign the right era.
+**Unlabeled items:** an item that declares no era is treated as **Spacer**. Mod options list every unlabeled item so she can assign the right era. She can also search for **any** weapon or apparel and change its era, for mod items labeled lower than they look (decision 18).
 
 ### 4.3 Budget and leftovers
 
@@ -72,8 +72,10 @@ Only items **above** the chosen era are replaced. Items at or below the era are 
 |---|---|
 | Neolithic | Wood, stone, leathers, plant cloth |
 | Medieval | Adds steel, silver, gold, jade, wool |
-| Industrial | Adds synthread, devilstrand |
+| Industrial | Adds synthread, devilstrand, bioferrite (Anomaly) |
 | Spacer and above | Adds plasteel, hyperweave, uranium |
+
+**Human leather:** never used for replacement gear in any era, nor leather from any other humanlike race (modded races included). A leather an animal also gives, such as lizardskin, is ordinary leather and stays allowed. Gear a pawn already wears in it is only replaced if it is above the era for another reason (decision 17).
 
 **Unknown materials:** mod options list every material not in this table, each with an era dropdown. The starting value is a guess from the material's market value.
 
@@ -101,7 +103,7 @@ Only items **above** the chosen era are replaced. Items at or below the era are 
 - Maximum traits added per pawn. Default 2.
 - Reroll bionics added by Elite Raid Plus. Default on.
 - Era-check jewelry and charms. Default off.
-- Era assignments for unlabeled items (4.2) and unknown materials (4.4).
+- Era assignments for any weapon or apparel, with unlabeled items listed by default (4.2), and for unknown materials (4.4).
 - Which drugs count as combat drugs (4.2). Default: detected from each drug's effects.
 
 ## 5. Compatibility
@@ -156,3 +158,10 @@ All decided by the customer on 2026-11-05. The explainer doc is [Downgrade — Q
 | 13 | Weapons carried in inventory (2026-11-10) | Replaced like the held weapon; the replacement goes back into inventory |
 | 14 | Budget across several items in one category (2026-11-10) | Each replaced item gets a share in proportion to its value; unspent shares carry to the next item |
 | 15 | Worn gear in an above-era material (2026-11-13) | Counts as above the era and is replaced, e.g. a hyperweave jacket in a Medieval reroll is Spacer gear. Found in testing (quickstart A2) |
+| 16 | A hostile mechanitor's mechlink (2026-11-14) | Stays in every reroll. It isn't gear bought with the implant budget: it has no removal item, so it isn't a rerollable implant |
+| 17 | Human leather in replacement gear (2026-11-27) | Never used, in any era. Covers leather from every humanlike race, modded races included, but not a leather an animal also gives (lizardskin). Found in testing (quickstart A6) |
+| 18 | Mod items labeled below their look (2026-11-27) | The era list in settings can find any weapon or apparel, not only unlabeled items, so she can raise an item's era (e.g. V.O.I.D.'s Voidtech skin, which V.O.I.D. labels low-tech). Found in testing (Session C1) |
+| 19 | New whitelist traits with no price (2026-11-27) | A ticked trait whose cost is 0 is never bought: 0 means "not priced yet", not "free". In the settings list only the checkbox ticks a trait, so a stray click on a name doesn't. Found in testing (Session C3) |
+| 20 | Bioferrite's era (2026-11-27) | Industrial, in the material table. The price guess made it Neolithic, so tribal rerolls could hand out bioferrite gear. Found in testing (T063) |
+| 21 | RimWorld logo in the Workshop art (2026-11-27) | Kept |
+| 22 | Workshop artwork (2026-11-27) | The new "Designer (6)" art replaces the earlier preview (a dog pressing the Downgrade button between a sci-fi raider and a medieval one). It keeps the RimWorld logo |

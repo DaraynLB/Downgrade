@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FR-026, research R11: Itemization Overhaul's Apex champions and Apex bosses are named bosses.
+     The marker makes them exempt from rerolls unless "Allow named bosses and heroes" is on.
+     The champion hediff also covers quest-customized bosses (QuestPart_ApexDuel.CustomizeBoss). -->
+<Patch>
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Itemization Overhaul - Core</li>
+    </mods>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationAddModExtension">
+          <xpath>Defs/HediffDef[defName="LootAffixes_ApexChampion"]</xpath>
+          <value>
+            <li Class="Downgrade.RerollExemptExtension" />
+          </value>
+        </li>
+        <li Class="PatchOperationAddModExtension">
+          <xpath>Defs/PawnKindDef[starts-with(defName,"LootAffixes_ApexBoss_")]</xpath>
+          <value>
+            <li Class="Downgrade.RerollExemptExtension" />
+          </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>

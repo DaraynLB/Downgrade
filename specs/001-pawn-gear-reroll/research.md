@@ -52,6 +52,9 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
   bionics are `techLevel Spacer` through `BodyPartBionicBase`. An implant hediff with no
   spawn-on-removal ThingDef falls back to that hediff's install recipe's ingredient or product.
   Failing that it is treated as Undefined, which means Spacer.
+  - **Raw-material sources** (implementation, 2026-11-14): when that source is a raw material with no
+    tech level (the peg leg, wooden hand and wooden foot spawn a `WoodLog`), its era comes from the
+    material table instead, so wooden parts count as Neolithic rather than Spacer.
 - **Drugs**: era comes from the drug ThingDef (for example `GoJuice`: `techLevel Industrial`).
 
 ## R4. Candidate replacement gear
@@ -128,10 +131,13 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
   - So "Downgrade sets the tier and Itemization Overhaul rolls the bonuses" (FR-023) needs no
     code that touches Itemization Overhaul.
   - Mapping: Normal = White, Good = Magic, Excellent = Rare, Masterwork = Legendary.
-- **Relic detection**: Itemization Overhaul reports Relic or Apex items as `Legendary`
-  (`AffixQualityMap.QualityForComp` returns `(QualityCategory)6` for `IsApex`). So with it loaded,
-  "skip Relic items" means skip any item whose `TryGetQuality` is Legendary. That uses only the
-  vanilla API.
+- **Relic detection** (revised 2026-11-27, found in testing): Itemization Overhaul reports Relic or
+  Apex items as `Legendary` (`AffixQualityMap.QualityForComp` returns `(QualityCategory)6` for
+  `IsApex`), but only for items that have a `CompQuality`. Jewelry has none, so a Relic ring never
+  reports Legendary. Downgrade therefore reads `LootAffixes.CompAffixes.IsApex` by reflection
+  (`IsApex` = `IsRelicTier || HasUniqueIdentity`; `MakeFactionRelic` always sets the relic tier, so
+  faction relics are covered), and falls back to the Legendary-quality check if the member is
+  missing. IO's *Legendary* tier (orange) maps to Masterwork quality and is not a Relic.
 - **Default cap**: `ModsConfig.IsActive("astryl.ItemizationOverhaulCore")` selects Excellent as the
   default instead of Masterwork.
 
@@ -146,11 +152,22 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
     `_Prosthetic.xml` and `_Bionic.xml`.
 - **No equivalent**: remove only the implant hediff, which leaves a natural part, as clarified.
   `pawn.health.RestorePart(part)` is a fallback, used only if `hediffSet.PartIsMissing(part)` is
-  still true afterwards. It also wipes injuries on the part and the parts below it, so it can't be
+  still true afterwards. Installing an added part also marks the parts below it as missing (a
+  bionic arm on the shoulder covers the arm and hand), so the check covers the part **and every part
+  below it** (implementation, 2026-11-14). It also wipes injuries on the part and the parts below it, so it can't be
   undone exactly, and runs as the last step of a reroll (data-model "Atomic").
 - **Implants that don't replace a part** (brain implants and similar): remove the hediff.
 - **Not counted as implants**: Elite Raid Plus buffs, Isekai rank effects, drug highs and any
   hediff without a spawnable item. So they are never touched (FR-024, FR-025).
+
+- **No gap when swapping a part** (added 2026-11-27, found in testing): never remove an old added
+  part and then add the new one. Each `RemoveHediff` makes the game run `CheckForStateChange`, and a
+  missing leg in between downs the pawn (`MakeDowned` drops and forbids its weapon and inventory)
+  or rolls death-on-downed for non-player pawns. Instead add the era part straight onto the body
+  part (`Hediff_AddedPart.PostAdd` calls `RestorePart(part, this)`, which removes the old part and
+  everything below it in the same step), or `RestorePart(part)` for a natural part. Non-part removals
+  (brain implants, drug effects) run first; a final `CheckForStateChange` stands the pawn back up if
+  anything still downed it.
 
 ## R9. What is saved per pawn (FR-015, Principle III)
 
@@ -210,15 +227,18 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
 - **Which drugs count**: only **combat drugs** (clarified 2026-11-10). `CombatDrugs.IsCombatDrug(def)`
   is the player's override in settings if there is one, otherwise this automatic rule:
   - Look at every `IngestionOutcomeDoer_GiveHediff.hediffDef` in `def.ingestible.outcomeDoers`,
-    skipping the chemical's addiction and tolerance hediffs.
+    and every `CompProperties_UseEffectAddHediff.hediffDef` in `def.comps` (Anomaly serums are
+    used, not ingested; found in testing 2026-11-27), skipping the chemical's addiction and
+    tolerance hediffs.
   - The drug is a combat drug if any stage of any of those hediffs **improves** something listed
     in the `Downgrade_CombatEffects` def:
     - a `capMods` entry for a listed capacity with `offset > 0` or `postFactor > 1`
     - a `statOffsets` or `statFactors` entry for a listed stat that moves it in its better
       direction (higher, or lower for stats marked `lowerIsBetter`)
     - pain reduction (`painFactor < 1` or `painOffset < 0`), while `painReductionCounts` is true
-  - Effects that make a pawn worse never count. Beer lowers consciousness and moving, so beer
-    alone is not a combat drug.
+  - Effects that make a pawn worse never count. Beer lowers consciousness and moving, but its
+    pain reduction still makes it a combat drug under this rule, like smokeleaf and psychite tea.
+    All three are Neolithic, so they are never above an offered era and nothing changes in play.
 - **Combat effects list** (`Downgrade_CombatEffects`, all defNames confirmed in Core):
   - capacities: `Consciousness`, `Moving`, `Manipulation`, `Sight`, `BloodPumping`, `Breathing`
   - stats, higher is better: `ShootingAccuracyPawn`, `MeleeHitChance`, `MeleeDodgeChance`,
@@ -238,7 +258,11 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
   | Flake | Industrial | pain ↓ (`painFactor 0.5`) | Yes |
   | Luciferium | Ultra | Consciousness, Moving, Sight, BloodPumping, Breathing ↑, pain ↓ | Yes |
   | Penoxycyline | Industrial | none (plague immunity only) | No, kept |
-  | Beer, smokeleaf, psychite tea, ambrosia | Neolithic | n/a | Never above an offered era |
+  | Beer, smokeleaf, psychite tea | Neolithic | pain ↓ | Yes, but never above an offered era |
+  | Ambrosia | Neolithic | none | No |
+  | Metalblood serum (Anomaly) | Spacer | incoming damage ×0.5 (use effect) | Yes |
+  | Juggernaut serum (Anomaly) | Spacer | melee damage ×1.5 (use effect) | Yes |
+  | Mind-numb, voidsight serums (Anomaly) | Spacer | mood, study, psychic sensitivity only | No, kept |
 
 - **Removal**: inventory things where `IsCombatDrug(def)` and the drug is above the era. Then the
   active hediffs listed in the outcome doers of *every* above-era combat drug def, since the pawn
@@ -270,11 +294,11 @@ Mods that aren't installed on the dev machine are listed as open checks with a f
 - **Harmony patches**: R1 and R2 need none. Harmony stays a declared dependency per the
   constitution, and `PatchAll()` runs so any compatibility patch added later works.
 
-## Open checks (need mod files not on the dev machine)
+## Open checks (checked 2026-11-27 on RimWorld 1.6)
 
-| # | Check | Needs | Fallback until checked |
-|---|---|---|---|
-| C1 | Whether V.O.I.D. items declare `techLevel` | V.O.I.D. subscribed | `Undefined` → Spacer rule covers it (FR-006) |
-| C2 | Isekai Guild hero pawn kind or marker; whether rank traits are real `TraitDef`s | Isekai RPG Leveling + Guild add-on | Hero not exempt until a marker patch exists; trait conflict check (R13) protects rank traits |
-| C3 | How Elite Raid Plus records the bionics it adds | Elite Raid Plus | Setting "reroll Elite Raid Plus bionics" = off leaves *all* implants alone on pawns carrying an Elite Raid Plus elite hediff |
-| C4 | How Itemization Overhaul Jewelry & Charms marks its items | that module | Apparel in a ThingCategory whose defName contains "Jewelry" or "Charm" counts as jewelry |
+| # | Check | Needs | Fallback until checked | Result |
+|---|---|---|---|---|
+| C1 | Whether V.O.I.D. items declare `techLevel` | V.O.I.D. subscribed | `Undefined` → Spacer rule covers it (FR-006) | **Found 2026-11-27 (1.6, workshop 2883208829):** every V.O.I.D. weapon/apparel has a tech level (`Unlabeled items: 0`), but some sci-fi items are labeled low-tech (Voidtech skin/suit/undersuit), so they could be handed out in Medieval rerolls. Players can now override any item's era (PRD decision 18). A V.O.I.D. elite rerolled to Medieval keeps none of its V.O.I.D. weapons, armor or 50+ implants |
+| C2 | Isekai Guild hero pawn kind or marker; whether rank traits are real `TraitDef`s | Isekai RPG Leveling + Guild add-on | Hero not exempt until a marker patch exists; trait conflict check (R13) protects rank traits | **Found 2026-11-27 (1.6, workshops 3657580708, 3718568958, 3757560461):** rank and talent traits are real `TraitDef`s (54, e.g. `Isekai_Protagonist`); Downgrade only removes traits it added. The Guild hero has no PawnKindDef or marker hediff: `GuildHeroVisitGameComponent` tracks it in code and it only arrives on a friendly "hero's visit" quest (goodwill ≥ 75, day 30+), so no XML patch can mark it; as a visitor it has no button by default. Rank/level and RPG hediffs ("Ranger's instinct") survived rerolls; Isekai Creatures monsters get no button (R3). Hero exemption stays deferred (TODO(C2) patch) |
+| C3 | How Elite Raid Plus records the bionics it adds | Elite Raid Plus | Setting "reroll Elite Raid Plus bionics" = off leaves *all* implants alone on pawns carrying an Elite Raid Plus elite hediff | **Found 2026-11-27 (1.6, workshop 3598139446, packageId `trigger.eliteraidplus`):** elites carry ERP's own hediffs (`ElitePowerup_L1…L10_*`, `EliteRaidPlus_HitShield`), so `CompatERP.IsElite` (any hediff from the ERP mod) works. Buffs survived every reroll; with the setting on an elite's bionics were replaced, with it off all its implants were kept |
+| C4 | How Itemization Overhaul Jewelry & Charms marks its items | that module | Apparel in a ThingCategory whose defName contains "Jewelry" or "Charm" counts as jewelry | **Found 2026-11-27 (1.6, workshop 3743049600, packageId `astryl.ItemizationOverhaulJewelry`):** items use `IOJ_Jewelry` / `IOJ_Charms` categories (fallback works); charms are carried in inventory, which rerolls never touch. Jewelry is left alone by default and era-checked with the setting on; a Relic ring stays either way (after fix T066a, which reads IO's `IsApex` flag) |

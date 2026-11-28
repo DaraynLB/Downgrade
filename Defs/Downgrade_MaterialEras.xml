@@ -51,8 +51,9 @@
       <li>WoolBison</li>
     </medieval>
     <industrial>
-      <!-- adds synthread, devilstrand -->
+      <!-- adds synthread, devilstrand, bioferrite (Anomaly; PRD decision 20) -->
       <li>Synthread</li>
+      <li>Bioferrite</li>
       <li>DevilstrandCloth</li>
     </industrial>
     <spacer>

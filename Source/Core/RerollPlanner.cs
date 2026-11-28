@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -36,25 +37,39 @@ namespace Downgrade
             var weapons = GatherWeapons(pawn, era, given);
             var apparel = GatherApparel(pawn, era, given);
             var ammo = GatherAmmo(pawn, weapons, apparel, given);
+            // FR-024: with Elite Raid Plus and its setting off, an elite's implants are left alone.
+            var implants = CompatERP.KeepImplants(pawn) ? new List<ReplacedHediff>() : GatherImplants(pawn, era, record);
+            var gearOut = new HashSet<Thing>(weapons.Concat(apparel).Select(r => r.thing).Concat(ammo));
+            var drugs = GatherDrugs(pawn, era, gearOut);
+            var drugEffects = GatherDrugEffects(pawn, era, implants);
 
             plan.NothingToDo = weapons.Count == 0 && apparel.Count == 0 && ammo.Count == 0
-                               && record.givenHediffs.Count == 0 && record.addedTraits.Count == 0;
+                               && implants.Count == 0 && drugs.Count == 0 && drugEffects.Count == 0
+                               && record.addedTraits.Count == 0;
             if (plan.NothingToDo)
                 return plan;
 
-            SetBudget(plan, record, GearCategory.Weapon, weapons, given);
-            SetBudget(plan, record, GearCategory.Apparel, apparel, given);
-            // Implants are planned by US4; until then the recorded implant budget is carried unchanged.
-            SetBudget(plan, record, GearCategory.Implant, new List<Replaced>(), given);
+            SetBudget(plan, record, GearCategory.Weapon, weapons.Where(r => !given.Contains(r.thing)).Sum(r => r.weight));
+            SetBudget(plan, record, GearCategory.Apparel, apparel.Where(r => !given.Contains(r.thing)).Sum(r => r.weight));
+            SetBudget(plan, record, GearCategory.Implant, implants.Where(r => !r.given).Sum(r => r.weight));
 
             foreach (var r in weapons.Concat(apparel))
                 plan.removeThings.Add(r.thing);
             plan.removeThings.AddRange(ammo);
+            // FR-010: above-era combat drugs and their active effects go, with no budget.
+            plan.removeThings.AddRange(drugs);
+            plan.removeHediffs.AddRange(drugEffects);
 
             PlanWeapons(plan, weapons);
             PlanApparel(plan, apparel);
+            PlanImplants(plan, implants);
 
-            plan.discarded = plan.budgets.Values.Sum(b => b.Leftover);
+            // PRD B3: gear → quality (per category) → traits (pooled) → the rest is discarded.
+            PlanQuality(plan, GearCategory.Weapon);
+            PlanQuality(plan, GearCategory.Apparel);
+            PlanTraits(plan, record);
+
+            plan.discarded = Mathf.Max(0f, plan.traitPool - plan.traitSpent);
             return plan;
         }
 
@@ -134,12 +149,112 @@ namespace Downgrade
 
         // ---------- Budget (FR-014, FR-015, Edge Cases "Second reroll") ----------
 
-        private static void SetBudget(RerollPlan plan, RerollRecord record, GearCategory cat,
-            List<Replaced> replaced, HashSet<Thing> given)
+        /// <summary>
+        /// Only newly found above-era items add value (<paramref name="newlyFound"/>); what Downgrade gave
+        /// last time is bought back from the recorded budget.
+        /// </summary>
+        private static void SetBudget(RerollPlan plan, RerollRecord record, GearCategory cat, float newlyFound)
         {
-            // Only newly found above-era items add value; items Downgrade gave are bought back from the record.
-            float newlyFound = replaced.Where(r => !given.Contains(r.thing)).Sum(r => r.weight);
             plan.Budget(cat).budget = (record.hasRecord ? record.Budget(cat) : 0f) + newlyFound;
+        }
+
+        // ---------- Implants (FR-009, research R3/R8) ----------
+
+        /// <summary>An implant hediff this reroll replaces.</summary>
+        private class ReplacedHediff
+        {
+            public Hediff hediff;
+            public bool given;
+            public float weight; // base value of its source item
+        }
+
+        /// <summary>Era parts Downgrade installed last time that are still there, plus above-era implants.</summary>
+        private static List<ReplacedHediff> GatherImplants(Pawn pawn, TechLevel era, RerollRecord record)
+        {
+            var hediffs = pawn.health.hediffSet.hediffs;
+            var givenSet = new HashSet<Hediff>();
+            foreach (var g in record.givenHediffs)
+            {
+                var part = g.Part(pawn);
+                var h = hediffs.FirstOrDefault(x => x.def == g.def && x.Part == part && !givenSet.Contains(x));
+                if (h != null)
+                    givenSet.Add(h);
+            }
+
+            var list = new List<ReplacedHediff>();
+            foreach (var h in hediffs)
+            {
+                bool isGiven = givenSet.Contains(h);
+                if (!isGiven && !(Eras.IsRerollableImplant(h) && Eras.IsAbove(h.def, era)))
+                    continue;
+                list.Add(new ReplacedHediff
+                {
+                    hediff = h,
+                    given = isGiven,
+                    weight = Pricing.Price(Eras.ImplantSourceDef(h.def), null),
+                });
+            }
+            return list.OrderByDescending(r => r.weight).ToList();
+        }
+
+        /// <summary>
+        /// Most valuable first, each from its share of the implant budget: an added part becomes the most
+        /// expensive affordable era part for the same body part, else a natural part. An implant that
+        /// doesn't replace a part is only removed.
+        /// </summary>
+        private static void PlanImplants(RerollPlan plan, List<ReplacedHediff> implants)
+        {
+            var budget = plan.Budget(GearCategory.Implant);
+            float remainingWeight = implants.Sum(r => r.weight);
+
+            foreach (var r in implants)
+            {
+                var h = r.hediff;
+                plan.removeHediffs.Add(h);
+                if (h.def.addedPartProps != null && h.Part != null)
+                {
+                    float allowance = Allowance(budget, r.weight, remainingWeight);
+                    var pick = GearPools.BodyParts(h.Part.def, plan.era)
+                        .Where(c => c.price <= allowance)
+                        .OrderByDescending(c => c.price)
+                        .FirstOrDefault();
+                    if (pick != null)
+                    {
+                        budget.gearSpent += pick.price;
+                        plan.addHediffs.Add(new PlannedHediff { def = pick.hediff, part = h.Part, price = pick.price });
+                    }
+                    else
+                    {
+                        plan.restoreParts.Add(h.Part);
+                    }
+                }
+                remainingWeight -= r.weight;
+            }
+        }
+
+        // ---------- Drugs (FR-010, research R12) ----------
+
+        private static List<Thing> GatherDrugs(Pawn pawn, TechLevel era, HashSet<Thing> alreadyOut)
+        {
+            var list = new List<Thing>();
+            if (pawn.inventory == null)
+                return list;
+            foreach (var t in pawn.inventory.innerContainer)
+            {
+                if (!alreadyOut.Contains(t) && Eras.IsAbove(t.def, era) && CombatDrugs.IsCombatDrug(t.def))
+                    list.Add(t);
+            }
+            return list;
+        }
+
+        /// <summary>Active effects of above-era combat drugs. Addictions and tolerances stay.</summary>
+        private static List<Hediff> GatherDrugEffects(Pawn pawn, TechLevel era, List<ReplacedHediff> implants)
+        {
+            var effects = GearPools.DrugEffects(era);
+            var implantSet = new HashSet<Hediff>(implants.Select(r => r.hediff));
+            return pawn.health.hediffSet.hediffs
+                .Where(h => !(h is Hediff_Addiction) && effects.Contains(h.def) && !implantSet.Contains(h))
+                .ToList();
         }
 
         // ---------- Choosing (research R4) ----------
@@ -263,6 +378,101 @@ namespace Downgrade
                     continue; // FR-008: the slot is left empty
                 Spend(plan, GearCategory.Apparel, r, choice);
                 worn.Add(choice.def);
+            }
+        }
+
+        // ---------- Quality (FR-017, Clarifications 2026-11-05) ----------
+
+        /// <summary>
+        /// Each category's leftover raises only its own items: one step at a time, always the cheapest
+        /// next step among that category's planned items, up to the quality cap, until the next step is
+        /// unaffordable. A category that used the cheapest-item fallback has nothing left (FR-016).
+        /// </summary>
+        private static void PlanQuality(RerollPlan plan, GearCategory cat)
+        {
+            var budget = plan.Budget(cat);
+            if (budget.usedFallback)
+                return;
+
+            var cap = Settings.EffectiveQualityCap;
+            var items = plan.addThings.Where(p => p.category == cat && Pricing.HasQuality(p.def)).ToList();
+            var nextCost = items.ToDictionary(p => p, StepCost);
+
+            while (true)
+            {
+                PlannedThing best = null;
+                float bestCost = float.PositiveInfinity;
+                foreach (var p in items)
+                {
+                    if (p.quality < cap && nextCost[p] < bestCost)
+                    {
+                        best = p;
+                        bestCost = nextCost[p];
+                    }
+                }
+                if (best == null || bestCost > budget.Remaining)
+                    return;
+
+                best.quality++;
+                budget.qualitySpent += bestCost;
+                nextCost[best] = StepCost(best);
+            }
+        }
+
+        private static float StepCost(PlannedThing p) => Pricing.QualityStepCost(p.def, p.stuff, p.quality);
+
+        // ---------- Traits (FR-018, research R13) ----------
+
+        /// <summary>
+        /// All three leftovers pool into whitelisted traits. Traits Downgrade added last time are removed
+        /// and bought again from this pool, so rerolling never stacks them. Picks are uniform random among
+        /// enabled, affordable entries the pawn doesn't have and that don't conflict, one at a time.
+        /// </summary>
+        private static void PlanTraits(RerollPlan plan, RerollRecord record)
+        {
+            plan.traitPool = plan.budgets.Values.Sum(b => b.Leftover);
+            var traits = plan.pawn.story?.traits;
+            if (traits == null)
+                return;
+
+            foreach (var added in record.addedTraits)
+            {
+                var t = traits.GetTrait(added.def, added.degree);
+                if (t != null && !plan.removeTraits.Contains(t))
+                    plan.removeTraits.Add(t);
+            }
+
+            int limit = Math.Min(Settings.maxTraitsAdded, DowngradeDefOf.Downgrade_Tuning.maxTraitsCeiling);
+            if (limit <= 0)
+                return;
+
+            var candidates = new List<PlannedTrait>();
+            foreach (var kv in Settings.traitCosts)
+            {
+                // PRD decision 19: a cost of 0 means "not priced yet", never "free".
+                if (kv.Value == null || !kv.Value.enabled || kv.Value.cost <= 0)
+                    continue;
+                if (!DowngradeSettings.TryParseTraitKey(kv.Key, out var def, out int degree))
+                    continue;
+                candidates.Add(new PlannedTrait { def = def, degree = degree, cost = Math.Max(0, kv.Value.cost) });
+            }
+
+            // What the pawn will have: current traits minus planned removals, plus planned additions.
+            var have = traits.allTraits.Where(t => !plan.removeTraits.Contains(t)).Select(t => t.def).ToList();
+
+            while (plan.addTraits.Count < limit)
+            {
+                float left = plan.traitPool - plan.traitSpent;
+                var options = candidates.Where(c => c.cost <= left && !have.Contains(c.def)
+                                                    && !have.Any(h => h.ConflictsWith(c.def) || c.def.ConflictsWith(h)))
+                    .ToList();
+                if (options.Count == 0)
+                    return;
+
+                var pick = options.RandomElement();
+                plan.addTraits.Add(pick);
+                plan.traitSpent += pick.cost;
+                have.Add(pick.def);
             }
         }
     }
