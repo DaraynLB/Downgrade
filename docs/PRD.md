@@ -164,3 +164,4 @@ All decided by the customer on 2026-11-05. The explainer doc is [Downgrade — Q
 | 19 | New whitelist traits with no price (2026-11-27) | A ticked trait whose cost is 0 is never bought: 0 means "not priced yet", not "free". In the settings list only the checkbox ticks a trait, so a stray click on a name doesn't. Found in testing (Session C3) |
 | 20 | Bioferrite's era (2026-11-27) | Industrial, in the material table. The price guess made it Neolithic, so tribal rerolls could hand out bioferrite gear. Found in testing (T063) |
 | 21 | RimWorld logo in the Workshop art (2026-11-27) | Kept |
+| 22 | Workshop artwork (2026-11-27) | The new "Designer (6)" art replaces the earlier preview (a dog pressing the Downgrade button between a sci-fi raider and a medieval one). It keeps the RimWorld logo |
